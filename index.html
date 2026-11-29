@@ -323,6 +323,20 @@ button,.tabbar{-webkit-user-select:none;user-select:none;-webkit-touch-callout:n
 .aikeyrow{display:flex;gap:8px;flex-wrap:wrap}
 .aikeyrow input{flex:1 1 200px;min-width:0;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 10px;font-size:16px;font-family:var(--mono)}
 .aibox .linkbtn{color:var(--accent);justify-self:start}
+
+.curbox{display:grid;gap:8px;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.curhead{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+.curhead .num{font-size:.82rem;color:var(--muted);font-family:var(--mono)}
+.curhead .linkbtn{color:var(--accent)}
+.curform{display:grid;gap:8px}
+.curform .field{display:grid;gap:4px;margin:0}.curform .field span{font-size:.78rem;color:var(--muted);font-weight:500}
+.curform select{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 10px;font-size:16px;color:var(--ink)}
+.curgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px}
+.curopt{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:8px;padding:7px 8px;font-size:.86rem;cursor:pointer;background:var(--surface)}
+.curopt input{width:18px;height:18px;accent-color:var(--accent);margin:0}.curopt .cb{margin-right:2px}
+.curbtns{display:flex;gap:8px;flex-wrap:wrap}
+.raterows{display:grid;gap:6px;width:100%}.raterows label{display:flex;align-items:center;gap:6px;font-family:var(--mono);font-size:.86rem;color:var(--ink)}
+.raterows input{width:9em;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:6px 8px;font-size:16px;font-family:var(--mono)}
 </style>
 </head>
 <body>
@@ -399,19 +413,19 @@ var t0=Date.now();window.addEventListener("load",function(){setTimeout(function(
           <div class="amtmain">
             <label for="amount">Amount</label>
             <div class="amtline">
-              <div class="amountrow"><span class="cur" id="curSym">฿</span><input id="amount" inputmode="decimal" placeholder="0" aria-label="Amount"></div>
-              <select id="currency" aria-label="Currency of the amount"><option value="LAK">Kip (LAK)</option><option value="THB">Baht (THB)</option><option value="USD">US dollar (USD)</option><option value="CNY">Chinese yuan (CNY)</option></select>
+              <div class="amountrow"><span class="cur" id="curSym">NZ$</span><input id="amount" inputmode="decimal" placeholder="0" aria-label="Amount"></div>
+              <select id="currency" aria-label="Currency of the amount"></select>
             </div>
           </div>
           <div class="chips" id="quick"></div>
           <div class="exbox" id="exBox">
             <div class="exhead">Paid by changing money? <em>(optional)</em></div>
             <div class="exgrid">
-              <div class="acol"><label for="exCur">Changed from</label><select id="exCur" aria-label="Currency you changed from"><option value="LAK">Kip (LAK)</option><option value="THB">Baht (THB)</option><option value="USD">US dollar (USD)</option><option value="CNY">Chinese yuan (CNY)</option></select></div>
+              <div class="acol"><label for="exCur">Changed from</label><select id="exCur" aria-label="Currency you changed from"></select></div>
               <div class="acol rate"><label for="exRate">Rate</label><input id="exRate" inputmode="decimal" placeholder="—" aria-describedby="rateHint"><span class="ratehint" id="rateHint">1 $ = ? ฿</span></div>
-              <div class="acol ex"><label for="exAmount">You paid <em>(auto)</em></label><div class="amountrow"><span class="cur" id="exSym">฿</span><input id="exAmount" inputmode="decimal" placeholder="0" aria-label="Amount you paid"></div></div>
+              <div class="acol ex"><label for="exAmount">You paid <em>(auto)</em></label><div class="amountrow"><span class="cur" id="exSym">NZ$</span><input id="exAmount" inputmode="decimal" placeholder="0" aria-label="Amount you paid"></div></div>
             </div>
-            <p class="hint" id="exHint">Type the rate and "You paid" fills in. e.g. $6,380 at 1 $ = 32.5 ฿ → ฿207,350. Only the Amount at the top counts in your totals.</p>
+            <p class="hint" id="exHint"></p>
           </div>
           <div class="cats" id="cats" role="group" aria-label="Category"></div>
           <div class="catbar"><button class="linkbtn" id="editCatsBtn" type="button">Edit categories</button></div>
@@ -446,19 +460,27 @@ var t0=Date.now();window.addEventListener("load",function(){setTimeout(function(
         <h2>Settings &amp; backup</h2>
         <div class="aibox">
           <div class="eyebrow">Receipt reading · Google AI</div>
-          <p class="status" style="margin:0">Take or upload a receipt photo and the app fills in the amount, currency, date, shop, items and category. Reads English, Thai, Chinese and Lao. It uses your own free key from Google.</p>
+          <p class="status" style="margin:0">Take or upload a receipt photo and the app fills in the amount, currency, date, shop, items and category. Reads receipts in any language and currency. It uses your own free key from Google.</p>
           <div class="aikeyrow"><input id="aiKey" type="password" placeholder="Paste your Google AI key" autocomplete="off" spellcheck="false" aria-label="Google AI key"><button class="ghost" id="aiShow" type="button">Show</button><button class="primary-sm" id="aiSave" type="button">Save &amp; test</button></div>
           <a class="linkbtn" id="aiGet" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Get a free key from Google AI Studio ↗</a>
           <div class="msg" id="aiKeyMsg" role="status"></div>
+        </div>
+        <div class="curbox">
+          <div class="curhead"><span class="eyebrow">Currencies</span><span class="num" id="curText"></span><button class="linkbtn" id="editCurs" type="button">Edit currencies</button></div>
+          <div class="curform" id="curForm" hidden>
+            <label class="field"><span>Main currency</span><select id="mainCur" aria-label="Main currency"></select></label>
+            <div class="eyebrow" style="margin-top:4px">Show these currencies</div>
+            <div class="curgrid" id="curGrid"></div>
+            <div class="curbtns"><button class="primary-sm" id="saveCurs" type="button">Save currencies</button><button class="ghost" id="cancelCurs" type="button">Cancel</button></div>
+          </div>
+          <div class="msg" id="curMsg" role="status"></div>
         </div>
         <div class="rates">
           <span>Exchange rates</span>
           <span class="num" id="rateText"></span>
           <button class="linkbtn" id="editRates" type="button">Edit rates</button>
           <div class="ratesform" id="ratesForm" hidden>
-            <label>1 $ = <input id="rUSD" inputmode="decimal" aria-label="Kip per US dollar"> ₭</label>
-            <label>1 ฿ = <input id="rTHB" inputmode="decimal" aria-label="Kip per baht"> ₭</label>
-            <label>1 ¥ = <input id="rCNY" inputmode="decimal" aria-label="Kip per Chinese yuan"> ₭</label>
+            <div class="raterows" id="rateRows"></div>
             <button class="ghost" id="saveRates" type="button">Save rates</button>
             <button class="ghost" id="cancelRates" type="button">Cancel</button>
           </div>
@@ -515,14 +537,40 @@ var t0=Date.now();window.addEventListener("load",function(){setTimeout(function(
 const DEFAULT_CATS=[{n:"Food",c:1},{n:"Transport",c:6},{n:"Fuel",c:3},{n:"Bills",c:4},{n:"Shopping",c:8},{n:"Family",c:2},{n:"Health",c:5},{n:"Business",c:7},{n:"Other",c:9}];
 let CATS=DEFAULT_CATS.map(x=>[x.n,"--c"+x.c]);
 const catColor=n=>(CATS.find(c=>c[0]===n)||[n,"--c9"])[1];
-const SYM={LAK:"₭",THB:"฿",USD:"$",CNY:"¥"};
-const QUICK={LAK:[10000,20000,50000,100000,200000],THB:[50,100,200,500],USD:[1,5,10,20],CNY:[10,20,50,100]};
-const DEFAULT_PAY=["Cash","BCEL One","Bank card","Other"];
-const DEF_RATES={USD:21500,THB:660,CNY:3000};
+// Every currency the app knows: code, symbol, name, decimals, rough value in US$ (only for the budget), colour, dark-mode colour, quick buttons
+const CAT_CUR=[
+ ["NZD","NZ$","New Zealand dollar",2,0.58,"#1F4E8C","#8DB4EA",[5,10,20,50]],
+ ["AUD","A$","Australian dollar",2,0.65,"#0E7C74","#5CC8BE",[5,10,20,50]],
+ ["SGD","S$","Singapore dollar",2,0.77,"#B3261E","#F08A80",[5,10,20,50]],
+ ["EUR","€","Euro",2,1.1,"#6A3FA0","#B79AE6",[5,10,20,50]],
+ ["PHP","₱","Philippine peso",2,0.017,"#B7791F","#E2B656",[100,200,500,1000]],
+ ["USD","US$","US dollar",2,1,"#2E7D32","#7CCB80",[5,10,20,50]],
+ ["GBP","£","British pound",2,1.27,"#7A2E4F","#E59AB8",[5,10,20,50]],
+ ["CAD","C$","Canadian dollar",2,0.72,"#A3402E","#F0A08F",[5,10,20,50]],
+ ["FJD","FJ$","Fijian dollar",2,0.44,"#2C6E8A","#7FC3DE",[5,10,20,50]],
+ ["MXN","MX$","Mexican peso",2,0.055,"#2E5E8A","#8DB8E8",[50,100,200,500]],
+ ["THB","฿","Thai baht",2,0.029,"#0E6B5C","#5CC8B0",[50,100,200,500]],
+ ["CNY","¥","Chinese yuan",2,0.14,"#9C1C1C","#F08A80",[10,20,50,100]],
+ ["HKD","HK$","Hong Kong dollar",2,0.128,"#8A5A00","#E8B45A",[20,50,100,200]],
+ ["JPY","JP¥","Japanese yen",0,0.0066,"#4A4E9C","#A3A8F0",[500,1000,2000,5000]],
+ ["KRW","₩","Korean won",0,0.00072,"#3E6B2E","#9BD08A",[5000,10000,20000,50000]],
+ ["MYR","RM","Malaysian ringgit",2,0.22,"#5B5B12","#C9C96A",[5,10,20,50]],
+ ["IDR","Rp","Indonesian rupiah",0,0.000062,"#7A3E00","#E8A15A",[10000,20000,50000,100000]],
+ ["VND","₫","Vietnamese dong",0,0.00004,"#00606E","#5CC0CE",[20000,50000,100000,200000]],
+ ["INR","₹","Indian rupee",2,0.012,"#8A2E6E","#E89AD0",[100,200,500,1000]],
+ ["LAK","₭","Lao kip",0,0.000046,"#1F3E6C","#8DA8D8",[10000,20000,50000,100000]]];
+const CINFO={};CAT_CUR.forEach(([c,s,n,d,u,col,colD,q])=>CINFO[c]={c,s,n,d,u,col,colD,q});
+const ALL_CURS=CAT_CUR.map(r=>r[0]);
+const DEFAULT_CURS=["NZD","AUD","SGD","EUR","PHP","USD"],DEFAULT_MAIN="NZD";
+const SYM={};CAT_CUR.forEach(r=>SYM[r[0]]=r[1]);
+const decOf=c=>CINFO[c]?CINFO[c].d:2;
+const isDark=()=>matchMedia("(prefers-color-scheme: dark)").matches;
+const curCol=c=>CINFO[c]?(isDark()?CINFO[c].colD:CINFO[c].col):"#6E7681";
+const DEFAULT_PAY=["Cash","EFTPOS","Credit card","Bank transfer","Other"];
 const $=id=>document.getElementById(id);
 const pad=n=>String(n).padStart(2,"0");
 const todayISO=()=>{const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
-const fmt=(n,c)=>{c=c||"LAK";const s=Math.abs(n).toLocaleString("en-US",{minimumFractionDigits:0,maximumFractionDigits:c==="LAK"?0:2});return (n<0?"-":"")+SYM[c]+s};
+const fmt=(n,c)=>{c=c||(settings&&settings.main)||DEFAULT_MAIN;const dd=decOf(c),cents=dd===2&&Math.round(Math.abs(n)*100)%100!==0;const s=Math.abs(n).toLocaleString("en-US",{minimumFractionDigits:cents?2:0,maximumFractionDigits:dd});return (n<0?"-":"")+(SYM[c]||c+" ")+s};
 const parseNum=s=>{const v=parseFloat(String(s).replace(/[^0-9.]/g,""));return isFinite(v)?v:NaN};
 
 // ---------- storage (IndexedDB, on this device) ----------
@@ -577,7 +625,7 @@ function cloudStore(uid){
 let entries=[];
 let settings=normSettings(null);
 let view=new Date();view.setDate(1);
-let cat="Food",cur="THB";
+let cat="Food",cur=DEFAULT_MAIN,curTouched=false;
 let pics=[],editing=null; // pics: {pid} saved image, or {blob,url} new image
 const pids=e=>Array.isArray(e.photoIds)?e.photoIds:(e.hasPhoto?[e.id]:[]);
 const urlCache=new Map();
@@ -588,10 +636,16 @@ function normCats(a){if(!Array.isArray(a))return DEFAULT_CATS.map(x=>({...x}));c
 function normPay(a){if(!Array.isArray(a))return DEFAULT_PAY.slice();const seen=new Set();
   const out=a.filter(x=>typeof x==="string"&&x.trim()).map(x=>x.trim().slice(0,30)).filter(x=>!seen.has(x.toLowerCase())&&seen.add(x.toLowerCase()));
   return out.length?out:DEFAULT_PAY.slice()}
-function normSettings(s){const r=c=>s&&s.rates&&s.rates[c]>0?s.rates[c]:DEF_RATES[c];return{budget:s&&s.budget>0?s.budget:0,rates:{USD:r("USD"),THB:r("THB"),CNY:r("CNY")},display:s&&SYM[s.display]?s.display:"LAK",categories:normCats(s&&s.categories),payMethods:normPay(s&&s.payMethods),aiKey:s&&typeof s.aiKey==="string"?s.aiKey:""}}
-const rate=c=>c==="LAK"?1:settings.rates[c];
+function normSettings(s){
+  const main=s&&CINFO[s.main]?s.main:DEFAULT_MAIN;
+  let curs=s&&Array.isArray(s.curs)?s.curs.filter((c,i,a)=>CINFO[c]&&a.indexOf(c)===i):DEFAULT_CURS.slice();
+  curs=[main].concat(curs.filter(c=>c!==main));
+  const rates={};if(s&&s.rates&&s.ratesMain===main)for(const c of ALL_CURS)if(s.rates[c]>0)rates[c]=s.rates[c];
+  return{budget:s&&s.budget>0&&s.ratesMain===main?s.budget:0,main,curs,rates,ratesMain:main,categories:normCats(s&&s.categories),payMethods:normPay(s&&s.payMethods),aiKey:s&&typeof s.aiKey==="string"?s.aiKey:""}}
+const rate=c=>c===settings.main?1:(settings.rates[c]>0?settings.rates[c]:(CINFO[c]?CINFO[c].u:1)/CINFO[settings.main].u); // value of 1 c in the main currency
+const defRate=c=>(CINFO[c]?CINFO[c].u:1)/CINFO[settings.main].u;
 const toLAK=e=>e.amount*rate(e.currency);
-const D=()=>"LAK"; // chart and budget are shown in kip; everything else keeps each currency separate
+const D=()=>settings.main; // budget is in the main currency; everything else keeps each currency separate
 const fromLAK=v=>v/rate(D());
 const fmtD=v=>fmt(fromLAK(v),D());
 async function persistSettings(){try{await S.putSettings(settings)}catch(e){showMsg("Couldn't save settings on this phone.",true)}}
@@ -603,23 +657,29 @@ $("date").value=todayISO();
 function drawCats(){$("cats").innerHTML="";const list=CATS.slice();if(cat&&!list.some(c=>c[0]===cat))list.push([cat,"--c9"]);
   list.forEach(([n,v])=>{const b=document.createElement("button");b.type="button";b.className="cat";b.style.setProperty("--cc","var("+v+")");b.setAttribute("aria-pressed",n===cat);
   b.innerHTML='<span class="dot" style="background:var('+v+')"></span><span></span>';b.lastChild.textContent=n;b.onclick=()=>{cat=n;drawCats()};$("cats").appendChild(b)})}
-function drawQuick(){$("quick").innerHTML="";$("curSym").textContent=SYM[cur];QUICK[cur].forEach(v=>{const b=document.createElement("button");b.type="button";b.className="chip";b.textContent="+"+fmt(v,cur);
+function drawQuick(){$("quick").innerHTML="";$("curSym").textContent=SYM[cur];(CINFO[cur]?CINFO[cur].q:[5,10,20,50]).forEach(v=>{const b=document.createElement("button");b.type="button";b.className="chip";b.textContent="+"+fmt(v,cur);
   b.onclick=()=>{const now=parseNum($("amount").value)||0;$("amount").value=(now+v).toLocaleString("en-US");$("amount").focus()};$("quick").appendChild(b)})}
-$("currency").onchange=e=>{cur=e.target.value;drawQuick();exDefault();if(parseNum($("exRate").value)>0)fromRate();exMark()};
-function exDefault(){if($("exCur").value===cur&&cur!==BASE)$("exCur").value=BASE}
+$("currency").onchange=e=>{cur=e.target.value;curTouched=true;drawQuick();exDefault();if(parseNum($("exRate").value)>0)fromRate();exMark()};
+function curList(extra){const l=settings.curs.slice();(extra||[]).forEach(c=>{if(c&&CINFO[c]&&!l.includes(c))l.push(c)});return l}
+function fillSel(sel,list,short){const want=list.join("|");if(sel.dataset.l===want)return;const v=sel.value;sel.innerHTML="";
+  list.forEach(c=>{const o=document.createElement("option");o.value=c;o.textContent=short?c+" "+SYM[c]:CINFO[c].n+" ("+c+")";sel.appendChild(o)});sel.dataset.l=want;if(list.includes(v))sel.value=v}
+function drawCurSel(){if(!curTouched&&!editing&&!(parseNum($("amount").value)>0)&&cur!==settings.main)cur=settings.main;
+  const exv=$("exCur").value||BASE();fillSel($("currency"),curList([cur]));fillSel($("exCur"),curList([exv,cur]),true);
+  $("currency").value=cur;$("exCur").value=CINFO[exv]?exv:BASE();$("curSym").textContent=SYM[cur]}
+function exDefault(){if($("exCur").value===cur&&cur!==BASE())$("exCur").value=BASE()}
 const fmtRate=r=>(+r.toPrecision(6)).toLocaleString("en-US",{maximumFractionDigits:4});
-const strength=c=>c==="LAK"?1:DEF_RATES[c]; // stronger currency is quoted first: 1 $ = 32.5 ฿, 1 ฿ = 650 ₭
+const strength=c=>CINFO[c]?CINFO[c].u:1; // stronger currency is quoted first: 1 US$ = 1.72 NZ$
 const paidIsStrong=(pc,xc)=>strength(pc)>=strength(xc);
 function rateInfo(pc,xc,paid,got){if(!(paid>0&&got>0))return null;
   return paidIsStrong(pc,xc)?{r:got/paid,text:"1 "+SYM[pc]+" = "+fmtRate(got/paid)+" "+SYM[xc]}:{r:paid/got,text:"1 "+SYM[xc]+" = "+fmtRate(paid/got)+" "+SYM[pc]}}
-const BASE="THB"; // money always starts in baht
+const BASE=()=>settings.main; // the main currency
 function xv(e){ // exchange view: {pc,pa (paid), gc,ga (received)} with baht on the paid side
   if(!e.orig)return null;
-  if(!e.orig.dir&&e.currency===BASE&&e.orig.currency!==BASE)return{pc:BASE,pa:e.amount,gc:e.orig.currency,ga:e.orig.amount};
+  if(!e.orig.dir&&e.currency===BASE()&&e.orig.currency!==BASE())return{pc:BASE(),pa:e.amount,gc:e.orig.currency,ga:e.orig.amount};
   return{pc:e.orig.currency,pa:e.orig.amount,gc:e.currency,ga:e.amount}}
 const rateText=e=>{const v=xv(e);return v?(rateInfo(v.pc,v.gc,v.pa,v.ga)||{text:""}).text:""};
 const paidText=e=>{const v=xv(e);return v?"paid "+fmt(v.pa,v.pc)+" → "+fmt(v.ga,v.gc)+" · "+rateText(e):""};
-const fmtIn=(v,c)=>c==="LAK"?Math.round(v).toLocaleString("en-US"):(Math.round(v*100)/100).toLocaleString("en-US",{maximumFractionDigits:2});
+const fmtIn=(v,c)=>decOf(c)===0?Math.round(v).toLocaleString("en-US"):(Math.round(v*100)/100).toLocaleString("en-US",{maximumFractionDigits:2});
 function rateHint(){const pc=$("exCur").value;$("rateHint").textContent=paidIsStrong(pc,cur)?"1 "+SYM[pc]+" = ? "+SYM[cur]:"1 "+SYM[cur]+" = ? "+SYM[pc]}
 function fromRate(){const x=parseNum($("amount").value),r=parseNum($("exRate").value),pc=$("exCur").value;
   if(x>0&&r>0&&pc!==cur){$("exAmount").value=fmtIn(paidIsStrong(pc,cur)?x/r:x*r,pc)}exMark()}
@@ -627,13 +687,13 @@ function fromEx(){const x=parseNum($("amount").value),p=parseNum($("exAmount").v
 function exMark(){rateHint();$("exSym").textContent=SYM[$("exCur").value];
   const same=$("exCur").value===cur;$("exBox").classList.toggle("off",same);$("exBox").classList.toggle("on",!same&&parseNum($("exAmount").value)>0);
   $("exRate").disabled=$("exAmount").disabled=same;
-  $("exHint").textContent=same?"No exchange. To record money you changed, pick the currency you paid with in \"Changed from\" (e.g. ฿ or ₭).":"Type the rate and \"You paid\" fills in, and you can still change it. e.g. $6,380 at 1 $ = 32.5 ฿ → ฿207,350. Only the Amount at the top counts in your totals."}
+  $("exHint").textContent=same?"No exchange. To record money you changed, pick the currency you paid with in \"Changed from\".":"Type the rate and \"You paid\" fills in, and you can still change it. e.g. US$100 at 1 US$ = 1.72 NZ$ → NZ$172. Only the Amount at the top counts in your totals."}
 $("exRate").addEventListener("input",fromRate);
 $("amount").addEventListener("input",()=>{if(parseNum($("exRate").value)>0)fromRate()});
 $("exCur").onchange=()=>{if(parseNum($("exRate").value)>0)fromRate();exMark()};
-$("exAmount").addEventListener("input",e=>{if($("exCur").value==="LAK"){const v=parseNum(e.target.value);if(isFinite(v))e.target.value=Math.round(v).toLocaleString("en-US")}fromEx();exMark()});
-$("amount").addEventListener("input",e=>{if(cur!=="LAK")return;const v=parseNum(e.target.value);if(isFinite(v))e.target.value=Math.round(v).toLocaleString("en-US")});
-$("currency").value=cur;$("exCur").value="THB";drawCats();drawQuick();exMark();
+$("exAmount").addEventListener("input",e=>{if(decOf($("exCur").value)===0){const v=parseNum(e.target.value);if(isFinite(v))e.target.value=Math.round(v).toLocaleString("en-US")}fromEx();exMark()});
+$("amount").addEventListener("input",e=>{if(decOf(cur)!==0)return;const v=parseNum(e.target.value);if(isFinite(v))e.target.value=Math.round(v).toLocaleString("en-US")});
+drawCurSel();$("currency").value=cur;$("exCur").value=BASE();drawCats();drawQuick();exMark();
 // ---------- tabs (phone) ----------
 let tab="home";
 function setTab(t,keep){tab=t;document.querySelectorAll("[data-sec]").forEach(el=>el.classList.toggle("offtab",!el.dataset.sec.split(" ").includes(t)));
@@ -704,21 +764,21 @@ function aiErrText(e){
     busy:"Google AI is busy. Tap ✨ Read receipt to try again.",
     region:"Google AI isn't available for this account's country.",
     model:"Google changed its AI models. Tap ✨ Read receipt to try again."}[e.kind]||("Couldn't read the receipt ("+esc(e.message).slice(0,120)+"). Type it in.")}
-function receiptPrompt(){return "You read shop receipts, bills and invoices for a personal expense tracker. The receipt may be in English, Thai, Chinese or Lao.\n"+
+function receiptPrompt(){const m=settings.main;return "You read shop receipts, bills and invoices for a personal expense tracker. The receipt may be in any language. The user's main currency is "+m+" ("+CINFO[m].n+") and they also use: "+settings.curs.filter(c=>c!==m).map(c=>c+" ("+CINFO[c].n+")").join(", ")+".\n"+
  "Return ONLY JSON with these fields:\n"+
  "- readable: false if this is not a receipt or the total cannot be read.\n"+
  "- total: the GRAND TOTAL actually paid (after discounts, including tax and service charge), as a plain number without thousands separators.\n"+
- "- currency: THB for ฿ / บาท / Baht; LAK for ₭ / Kip / ກີບ; CNY for ¥ / 元 / RMB / 人民币; USD for $ / US$ / USD; OTHER for anything else.\n"+
- "- date: the purchase date as YYYY-MM-DD, or empty if not shown. Convert Thai Buddhist years (e.g. 2569 → 2026, 69 → 2026). Chinese dates like 2026年11月29日 → 2026-11-29.\n"+
+ "- currency: the ISO code from this list: "+ALL_CURS.join(", ")+", or OTHER. If only \"$\" is shown, decide from the shop's country (address, phone, GST/ABN/UEN/TIN numbers, website): New Zealand → NZD, Australia → AUD, Singapore → SGD, USA → USD, Canada → CAD, Fiji → FJD, Hong Kong → HKD, Mexico → MXN; if the country is unclear use "+m+". \"Peso\" / ₱ / PHP → PHP (Philippines) unless the receipt is from Mexico (MXN). € → EUR, £ → GBP, ฿ / บาท → THB, 元 / RMB / 人民币 → CNY, ₭ → LAK, RM → MYR, Rp → IDR, ₫ → VND, ₩ → KRW, 円 → JPY, ₹ → INR.\n"+
+ "- date: the purchase date as YYYY-MM-DD, or empty if not shown. New Zealand, Australia, Singapore, Philippines, UK and Europe write day/month/year (05/11/2026 = 5 November); the USA writes month/day/year. Convert Thai Buddhist years (2569 → 2026). Chinese/Japanese dates like 2026年11月29日 → 2026-11-29.\n"+
  "- merchant: the shop or company name, short. If not in English, give the original then the English meaning in brackets.\n"+
  "- items: a short English summary of what was bought (max 12 words).\n"+
  "- category: the best match from this list: "+CATS.map(c=>c[0]).join(", ")+".\n"+
- "- payment: how it was paid if printed (e.g. Cash, Card, QR / PromptPay, Bank transfer, WeChat Pay, Alipay), or empty."}
+ "- payment: how it was paid if printed (e.g. Cash, EFTPOS, Credit card, Visa, Mastercard, Apple Pay, Bank transfer, GCash, QR), or empty."}
 async function callRead(key,blob,retry){
   const model=await pickModel(key);const data=await blobToB64(blob);
   const body={contents:[{role:"user",parts:[{text:receiptPrompt()},{inline_data:{mime_type:blob.type||"image/jpeg",data}}]}],
     generationConfig:{temperature:0,responseMimeType:"application/json",responseSchema:{type:"OBJECT",properties:{
-      readable:{type:"BOOLEAN"},total:{type:"NUMBER"},currency:{type:"STRING",enum:["THB","LAK","CNY","USD","OTHER"]},date:{type:"STRING"},
+      readable:{type:"BOOLEAN"},total:{type:"NUMBER"},currency:{type:"STRING",enum:ALL_CURS.concat(["OTHER"])},date:{type:"STRING"},
       merchant:{type:"STRING"},items:{type:"STRING"},category:{type:"STRING"},payment:{type:"STRING"}},required:["readable","total","currency","date","merchant","items","category","payment"]}}};
   const r=await fetch(GAPI+model+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify(body)});
   if(!r.ok){const e=await aiErr(r);if(!retry&&(e.kind==="model"||e.status===400&&/model|schema|not supported/i.test(e.message))){aiModel=null;await pickModel(key,true);return callRead(key,blob,true)}throw e}
@@ -738,7 +798,7 @@ function fillFromReceipt(r){
   const total=+r.total;
   if(r.readable===false||!(total>0)){aiNote("Couldn't find a total on this image. Type the amount yourself.","err");return}
   const done=[];
-  if(SYM[r.currency]){cur=r.currency;$("currency").value=cur;drawQuick();exDefault();exMark()}
+  if(CINFO[r.currency]){cur=r.currency;curTouched=true;drawCurSel();$("currency").value=cur;drawQuick();exDefault();exMark()}
   $("amount").value=fmtIn(total,cur);if(parseNum($("exRate").value)>0)fromRate();done.push(fmt(total,cur));
   const d=String(r.date||"").trim(),y=+d.slice(0,4);
   if(/^\d{4}-\d{2}-\d{2}$/.test(d)&&!isNaN(new Date(d+"T00:00"))&&y>=2000&&y<=new Date().getFullYear()+1){$("date").value=d;done.push(new Date(d+"T00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}))}
@@ -747,8 +807,8 @@ function fillFromReceipt(r){
   if(note&&!$("note").value.trim())$("note").value=note;
   const pay=String(r.payment||"").toLowerCase();
   if(pay){const ms=settings.payMethods,low=ms.map(m=>m.toLowerCase());
-    const want=/cash|เงินสด|现金/.test(pay)?["cash"]:/bcel/.test(pay)?["bcel"]:/qr|promptpay|scan/.test(pay)?["qr","promptpay","transfer"]:/transfer|โอน/.test(pay)?["transfer"]:/card|visa|master|credit|debit|บัตร|卡/.test(pay)?["card","credit","debit"]:/wechat|微信/.test(pay)?["wechat"]:/alipay|支付宝/.test(pay)?["alipay"]:[pay];
-    let i=-1;for(const w of want){i=low.findIndex(m=>m.includes(w)||w.includes(m));if(i>=0)break}
+    const want=/gcash|maya|paymaya|grabpay/.test(pay)?[pay]:/(^|[^a-z])cash|เงินสด|现金/.test(pay)?["cash"]:/eftpos/.test(pay)?["eftpos"]:/apple pay|google pay|paywave|contactless|visa|master|amex|credit/.test(pay)?["credit","card"]:/bcel/.test(pay)?["bcel"]:/qr|promptpay|scan/.test(pay)?["qr","promptpay","transfer"]:/transfer|โอน/.test(pay)?["transfer"]:/card|visa|master|credit|debit|บัตร|卡/.test(pay)?["card","credit","debit"]:/wechat|微信/.test(pay)?["wechat"]:/alipay|支付宝/.test(pay)?["alipay"]:[pay];
+    let i=-1;for(const w of want){i=low.findIndex(m=>m.includes(w));if(i>=0)break}
     if(i>=0){drawPay(ms[i]);done.push(ms[i])}
     else{const o=low.indexOf("other");if(o>=0)drawPay(ms[o]);done.push("paid by "+String(r.payment).trim())}}
   aiNote("✨ Filled in: <b>"+esc(done.join(" · "))+"</b>"+(r.currency==="OTHER"?"<br>The receipt is in another currency: choose the right one above.":"")+(String(r.merchant||"").trim()?"<br>"+esc(String(r.merchant).trim()):"")+"<br>Please check it, then tap <b>Add expense</b>.")}
@@ -766,8 +826,8 @@ $("aiSave").onclick=async()=>{const k=$("aiKey").value.trim();
 function startEdit(e){
   editing=e;clearPics();pics=pids(e).map(pid=>({pid}));drawPics();
   const v=xv(e);
-  if(v&&v.pc===BASE){cur=v.gc;$("currency").value=cur;drawQuick();$("amount").value=fmtIn(v.ga,cur);$("exCur").value=BASE;$("exAmount").value=fmtIn(v.pa,BASE)}
-  else{cur=e.currency;$("currency").value=cur;drawQuick();$("amount").value=fmtIn(e.amount,cur);if(e.orig){$("exCur").value=e.orig.currency;$("exAmount").value=fmtIn(e.orig.amount,e.orig.currency)}else{$("exAmount").value="";$("exCur").value=BASE}}
+  if(v&&v.pc===BASE()){cur=v.gc;drawCurSel();$("currency").value=cur;drawQuick();$("amount").value=fmtIn(v.ga,cur);$("exCur").value=BASE();$("exAmount").value=fmtIn(v.pa,BASE())}
+  else{cur=e.currency;drawCurSel();$("currency").value=cur;drawQuick();$("amount").value=fmtIn(e.amount,cur);if(e.orig){$("exCur").value=e.orig.currency;$("exAmount").value=fmtIn(e.orig.amount,e.orig.currency)}else{$("exAmount").value="";$("exCur").value=BASE()}}
   $("exRate").value=v?fmtRate(rateInfo(v.pc,v.gc,v.pa,v.ga).r):"";
   exMark();
   cat=e.cat;drawCats();$("note").value=e.note||"";$("date").value=e.date;drawPay(e.pay||settings.payMethods[0]);
@@ -775,7 +835,7 @@ function startEdit(e){
   setTab("add",true);$("addCard").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});render();
 }
 function endEdit(){editing=null;$("formTitle").textContent="Add an expense";$("submitBtn").textContent="Add expense";$("cancelEdit").hidden=true}
-function resetForm(){endEdit();clearPics();aiNote("");$("amount").value="";$("note").value="";$("exAmount").value="";$("exRate").value="";$("exCur").value=BASE;exMark()}
+function resetForm(){endEdit();clearPics();aiNote("");$("amount").value="";$("note").value="";$("exAmount").value="";$("exRate").value="";$("exCur").value=BASE();exMark()}
 $("cancelEdit").onclick=()=>{resetForm();$("date").value=todayISO();showMsg("");render();setTab("list")};
 
 $("addForm").addEventListener("submit",async ev=>{
@@ -806,10 +866,31 @@ $("addForm").addEventListener("submit",async ev=>{
 $("prevM").onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()-1,1);render()};
 $("nextM").onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()+1,1);render()};
 $("search").addEventListener("input",render);
-$("editRates").onclick=()=>{$("ratesForm").hidden=false;$("rUSD").value=rate("USD").toLocaleString("en-US");$("rTHB").value=rate("THB").toLocaleString("en-US");$("rCNY").value=rate("CNY").toLocaleString("en-US")};
+const others=()=>settings.curs.filter(c=>c!==settings.main);
+const fmtR=v=>(+v.toPrecision(5)).toLocaleString("en-US",{maximumFractionDigits:6});
+$("editRates").onclick=()=>{const box=$("rateRows");box.innerHTML="";const m=settings.main;
+  if(!others().length){box.textContent="Add more currencies above to set rates.";}
+  others().forEach(c=>{const l=document.createElement("label");l.append("1 "+SYM[c]+" = ");const i=document.createElement("input");i.inputMode="decimal";i.dataset.c=c;i.value=fmtR(rate(c));i.setAttribute("aria-label",CINFO[m].n+" per "+CINFO[c].n);l.append(i," "+SYM[m]);box.appendChild(l)});
+  $("ratesForm").hidden=false};
 $("cancelRates").onclick=()=>{$("ratesForm").hidden=true};
-$("saveRates").onclick=()=>{const u=parseNum($("rUSD").value),t=parseNum($("rTHB").value),y=parseNum($("rCNY").value);if(!(u>0)||!(t>0)||!(y>0)){showMsg("Enter all three rates as numbers above zero.",true);return}
-  settings.rates={USD:u,THB:t,CNY:y};$("ratesForm").hidden=true;render();persistSettings()};
+$("saveRates").onclick=()=>{const next={...settings.rates};let bad=false;
+  $("rateRows").querySelectorAll("input").forEach(i=>{const v=parseNum(i.value);if(v>0)next[i.dataset.c]=v;else bad=true});
+  if(bad){showMsg("Enter every rate as a number above zero.",true);return}
+  settings.rates=next;settings.ratesMain=settings.main;$("ratesForm").hidden=true;render();persistSettings()};
+// currencies editor
+function curMsg(t,err){$("curMsg").textContent=t||"";$("curMsg").className="msg"+(err?" err":"")}
+$("editCurs").onclick=()=>{const f=$("curForm");f.hidden=!f.hidden;curMsg("");if(f.hidden)return;
+  const ms=$("mainCur");ms.innerHTML="";ALL_CURS.forEach(c=>{const o=document.createElement("option");o.value=c;o.textContent=CINFO[c].n+" ("+SYM[c]+")";ms.appendChild(o)});ms.value=settings.main;
+  const g=$("curGrid");g.innerHTML="";ALL_CURS.forEach(c=>{const l=document.createElement("label");l.className="curopt";const i=document.createElement("input");i.type="checkbox";i.value=c;i.checked=settings.curs.includes(c);
+    const b=document.createElement("i");b.className="cb";b.textContent=c;b.style.setProperty("--cur",curCol(c));l.append(i,b,CINFO[c].n);g.appendChild(l)});
+  ms.onchange=()=>{const box=g.querySelector('input[value="'+ms.value+'"]');if(box)box.checked=true}};
+$("cancelCurs").onclick=()=>{$("curForm").hidden=true;curMsg("")};
+$("saveCurs").onclick=async()=>{const main=$("mainCur").value;const picked=[...$("curGrid").querySelectorAll("input:checked")].map(i=>i.value);
+  const curs=[main].concat(ALL_CURS.filter(c=>c!==main&&picked.includes(c)));const changedMain=main!==settings.main;
+  settings.curs=curs;if(changedMain){settings.main=main;settings.rates={};settings.ratesMain=main;settings.budget=0}
+  if(!editing&&!(parseNum($("amount").value)>0)){cur=main;curTouched=false;$("exCur").value=main}
+  $("curForm").hidden=true;await persistSettings();drawCurSel();drawQuick();exMark();render();
+  curMsg("Saved. Main currency: "+CINFO[main].n+(changedMain?". Exchange rates and the monthly budget were reset for the new main currency.":"."))};
 $("editBudget").onclick=()=>{$("budgetForm").hidden=false;$("budgetInput").placeholder="Monthly budget in "+D();$("budgetInput").value=settings.budget?(Math.round(fromLAK(settings.budget)*100)/100).toLocaleString("en-US"):""};
 $("cancelBudget").onclick=()=>{$("budgetForm").hidden=true};
 $("saveBudget").onclick=()=>{const v=parseNum($("budgetInput").value);settings.budget=isFinite(v)&&v>0?Math.round(v*rate(D())):0;$("budgetForm").hidden=true;render();persistSettings()};
@@ -879,14 +960,13 @@ $("saveCats").onclick=async()=>{
   await persistSettings();$("catEdit").hidden=true;render();
   showMsg("Categories saved"+(moved?" · "+moved+(moved===1?" expense":" expenses")+" updated to the new name":"")+".");
 };
-const CURS=["LAK","THB","USD","CNY"];
-function byCur(list){return CURS.map(c=>[c,list.filter(e=>e.currency===c).reduce((s,e)=>s+e.amount,0)]).filter(x=>x[1])}
-const CUR_ROWS=[["LAK","Kip total"],["THB","Baht total"],["CNY","Yuan total"],["USD","Dollar total"]];
+function byCur(list){return ALL_CURS.map(c=>[c,list.filter(e=>e.currency===c).reduce((s,e)=>s+e.amount,0)]).filter(x=>x[1])}
+const curRows=list=>curList(ALL_CURS.filter(c=>list.some(e=>e.currency===c))).map(c=>[c,CINFO[c].n]);
 function showSplit(curEl,totEl,list,divide){ // a separate total for each currency, no converting
   curEl.innerHTML="";
-  CUR_ROWS.forEach(([c,label])=>{const v=list.filter(e=>e.currency===c).reduce((s,e)=>s+e.amount,0)/(divide||1);
-    const r=document.createElement("div");r.className="cl"+(v?"":" zero");r.style.setProperty("--cur","var(--"+c+")");
-    const l=document.createElement("span");l.innerHTML='<i class="cb">'+c+'</i>';l.append(label);const n=document.createElement("b");n.textContent=fmt(c==="LAK"?Math.round(v):Math.round(v*100)/100,c);
+  curRows(list).forEach(([c,label])=>{const v=list.filter(e=>e.currency===c).reduce((s,e)=>s+e.amount,0)/(divide||1);
+    const r=document.createElement("div");r.className="cl"+(v?"":" zero");r.style.setProperty("--cur",curCol(c));
+    const l=document.createElement("span");l.innerHTML='<i class="cb">'+c+'</i>';l.append(label);const n=document.createElement("b");n.textContent=fmt(decOf(c)===0?Math.round(v):Math.round(v*100)/100,c);
     r.append(l,n);curEl.appendChild(r)});
   if(totEl)totEl.textContent="";
 }
@@ -901,7 +981,8 @@ function render(){if(document.activeElement!==$("aiKey")&&$("aiKey").value!==aiK
   const isNow=monthKey(view)===monthKey(new Date());
   $("monthLabel").textContent=view.toLocaleDateString("en-GB",{month:"long",year:"numeric"});
   $("sMonthLbl").textContent=isNow?"This month":"Month total";
-  $("rateText").textContent="1 $ = "+fmt(rate("USD"))+" · 1 ฿ = "+fmt(rate("THB"))+" · 1 ¥ = "+fmt(rate("CNY"));
+  $("rateText").textContent=others().map(c=>"1 "+SYM[c]+" = "+SYM[settings.main]+fmtR(rate(c))).join(" · ")||"—";
+  $("curText").textContent="Main "+settings.main+(others().length?" · also "+others().join(", "):"");drawCurSel();
   const me=monthEntries();
   const total=me.reduce((s,e)=>s+toLAK(e),0);
   const tdy=entries.filter(e=>e.date===todayISO()).reduce((s,e)=>s+toLAK(e),0);
@@ -1026,11 +1107,11 @@ $("expPdf").onclick=()=>busy(async()=>{
   let rn=0;const rnum={};list.forEach(e=>{if(pids(e).length)rnum[e.id]=++rn});
   const imgs=[];list.forEach(e=>{const ps=pids(e);ps.forEach((pid,k)=>imgs.push({e,pid,k,n:ps.length}))});rn=imgs.length;
   const sumOf=(arr,c)=>arr.filter(e=>e.currency===c).reduce((s,e)=>s+e.amount,0);
-  const money=(v,c)=>fmt(c==="LAK"?Math.round(v):Math.round(v*100)/100,c);
+  const money=(v,c)=>fmt(decOf(c)===0?Math.round(v):Math.round(v*100)/100,c);
   const CUR_NAMES={LAK:"Kip",THB:"Baht",CNY:"Yuan",USD:"Dollar"};
 
   const NAVY="#0F2A4A",GOLD="#C2922B",INK="#18202B",MUTE="#5E6B7A",ZEBRA="#F5F7FA",HEAD="#E9EEF5";
-  const CURCOL={LAK:"#1F4E8C",THB:"#0E7C74",CNY:"#B3261E",USD:"#2E7D32"};
+  const CURCOL={};CAT_CUR.forEach(r=>CURCOL[r[0]]=r[5]);const CUR_ROWS=curRows(list);
   const rr=(px,py,w,h,r,fill)=>{x.fillStyle=fill;x.beginPath();x.moveTo(px+r,py);x.arcTo(px+w,py,px+w,py+h,r);x.arcTo(px+w,py+h,px,py+h,r);x.arcTo(px,py+h,px,py,r);x.arcTo(px,py,px+w,py,r);x.closePath();x.fill()};
   const badge=(c,px,py)=>{x.font="700 15px "+MONO;const w=x.measureText(c).width+16;rr(px,py-19,w,26,6,CURCOL[c]+"22");x.fillStyle=CURCOL[c];x.textAlign="left";x.fillText(c,px+8,py);return w};
   const section=(t)=>{x.fillStyle=GOLD;x.fillRect(M,y-24,6,30);txt(t,M+18,y,{size:28,w:700,color:NAVY});y+=22;rule(y,"#D8DEE6");y+=34};
@@ -1059,12 +1140,13 @@ $("expPdf").onclick=()=>busy(async()=>{
 
   // by category, one column per currency
   section("By category");
-  const cc=[["Category",M,""],["Kip",M+500,"right","LAK"],["Baht",M+700,"right","THB"],["Yuan",M+880,"right","CNY"],["Dollar",W-M,"right","USD"]];
+  const usedC=CUR_ROWS.map(r=>r[0]).filter(c=>sumOf(list,c));const cw=(W-M-(M+320))/Math.max(1,usedC.length);const csz=usedC.length<=3?20:usedC.length<=5?17:14;
+  const cc=[["Category",M,""]].concat(usedC.map((c,i)=>[c,M+320+cw*(i+1),"right",c]));
   thead(cc);let ci=0;
   CATS.map(c=>c[0]).concat([...new Set(list.map(e=>e.cat))].filter(n=>!CATS.some(c=>c[0]===n))).filter(n=>list.some(e=>e.cat===n)).forEach(n=>{const inCat=list.filter(e=>e.cat===n);
     if(ci++%2)x.fillStyle=ZEBRA,x.fillRect(M,y-28,W-2*M,42);
     x.fillStyle=getComputedStyle(document.documentElement).getPropertyValue(catColor(n)).trim()||"#6E7681";x.beginPath();x.arc(M+22,y-7,7,0,7);x.fill();
-    txt(n,M+40,y,{size:21,color:INK});cc.slice(1).forEach(c=>{const v=sumOf(inCat,c[3]);txt(v?money(v,c[3]):"—",c[1]-14,y,{size:20,mono:true,w:v?600:400,align:"right",color:v?CURCOL[c[3]]:"#B8C0C8"})});
+    txt(n,M+40,y,{size:21,color:INK});cc.slice(1).forEach(c=>{const v=sumOf(inCat,c[3]);txt(v?money(v,c[3]):"—",c[1]-14,y,{size:csz,mono:true,w:v?600:400,align:"right",color:v?CURCOL[c[3]]:"#B8C0C8"})});
     y+=42});
   y+=30;
 
@@ -1155,12 +1237,12 @@ $("expPdf").onclick=()=>busy(async()=>{
 $("expZip").onclick=()=>busy(async()=>{
   const list=reportList();if(!list.length){expMsg("No entries in these dates to export.",true);return}
   const zip=new JSZip(),folder=zip.folder("images");let n=0;
-  const ORDER=CUR_ROWS.map(r=>r[0]);
-  const rows=[["Date","Category","Note","Paid with","Currency","Amount","Kip (LAK)","Baht (THB)","Yuan (CNY)","Dollar (USD)","Paid (THB)","Paid currency","Rate","Image file"]];
+  const CUR_ROWS=curRows(list),ORDER=CUR_ROWS.map(r=>r[0]);
+  const rows=[["Date","Category","Note","Paid with","Currency","Amount"].concat(ORDER.map(c=>CINFO[c].n+" ("+c+")"),["Paid (before exchange)","Paid currency","Rate","Image file"])];
   for(const e of list){let file="";
     {const names=[];const ps=pids(e);if(ps.length)n++;for(let k=0;k<ps.length;k++){const b=await S.getPhoto(ps[k]).catch(()=>null);if(b){const name=e.date+"_"+pad(n)+(ps.length>1?String.fromCharCode(97+k):"")+(safe(e.note)?"_"+safe(e.note):"")+".jpg";folder.file(name,b);names.push("images/"+name)}}file=names.join("; ")}
     rows.push([e.date,e.cat,e.note,e.pay,e.currency,e.amount].concat(ORDER.map(c=>e.currency===c?e.amount:""),[e.orig?xv(e).pa:"",e.orig?xv(e).pc:"",e.orig?rateText(e):"",file]))}
-  const sums=ORDER.map(c=>{const v=list.filter(e=>e.currency===c).reduce((s,e)=>s+e.amount,0);return c==="LAK"?Math.round(v):Math.round(v*100)/100});
+  const sums=ORDER.map(c=>{const v=list.filter(e=>e.currency===c).reduce((s,e)=>s+e.amount,0);return decOf(c)===0?Math.round(v):Math.round(v*100)/100});
   rows.push([]);
   rows.push(["Total","","","","","",...sums,"","","",""]);
   rows.push([]);
