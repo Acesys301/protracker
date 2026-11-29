@@ -1,5 +1,5 @@
 // ProTracker (receipt reading) offline cache. Only removes its own old caches, so it never touches the kip-ledger app on the same site. Bump VERSION whenever any app file changes.
-const VERSION = "protracker-v3";
+const VERSION = "protracker-v4";
 const FILES = [
   "./",
   "./index.html",

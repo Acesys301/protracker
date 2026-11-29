@@ -460,7 +460,7 @@ var t0=Date.now();window.addEventListener("load",function(){setTimeout(function(
         <h2>Settings &amp; backup</h2>
         <div class="aibox">
           <div class="eyebrow">Receipt reading · Google AI</div>
-          <p class="status" style="margin:0">Take or upload a receipt photo and the app fills in the amount, currency, date, shop, items and category. Reads receipts in any language and currency. It uses your own free key from Google.</p>
+          <p class="status" style="margin:0">Add a receipt photo, then tap <b>✨ Read receipt</b> and the app fills in the amount, currency, date, shop, items and category. Reads receipts in any language and currency. It uses your own free key from Google.</p>
           <div class="aikeyrow"><input id="aiKey" type="password" placeholder="Paste your Google AI key" autocomplete="off" spellcheck="false" aria-label="Google AI key"><button class="ghost" id="aiShow" type="button">Show</button><button class="primary-sm" id="aiSave" type="button">Save &amp; test</button></div>
           <a class="linkbtn" id="aiGet" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Get a free key from Google AI Studio ↗</a>
           <div class="msg" id="aiKeyMsg" role="status"></div>
@@ -729,11 +729,10 @@ async function onImage(input){
     catch(err){showMsg("One image couldn't be opened. Try a JPG or PNG, or a screenshot of it.",true)}
   }
   drawPics();
-  // read the receipt automatically for a new expense with no amount typed yet
-  const fresh=pics.slice(start).filter(p=>p.blob);
-  if(aiKey()&&!editing&&!(parseNum($("amount").value)>0)&&fresh.length)readReceipt(fresh[0].blob);
-  else if(!aiKey()&&files.length&&!editing)aiNote('Want the app to fill this in from the receipt? Add your free Google AI key in <b>Settings</b>.');
+  // receipts are only read when the user taps ✨ Read receipt
+  const fresh=pics.slice(start).filter(p=>p.blob);if(fresh.length)lastPic=fresh[0].blob;
 }
+let lastPic=null;
 
 // ---------- receipt reading (Google AI, the user's own free key) ----------
 const aiKey=()=>(settings&&settings.aiKey)||"";
@@ -812,14 +811,14 @@ function fillFromReceipt(r){
     if(i>=0){drawPay(ms[i]);done.push(ms[i])}
     else{const o=low.indexOf("other");if(o>=0)drawPay(ms[o]);done.push("paid by "+String(r.payment).trim())}}
   aiNote("✨ Filled in: <b>"+esc(done.join(" · "))+"</b>"+(r.currency==="OTHER"?"<br>The receipt is in another currency: choose the right one above.":"")+(String(r.merchant||"").trim()?"<br>"+esc(String(r.merchant).trim()):"")+"<br>Please check it, then tap <b>Add expense</b>.")}
-$("readBtn").onclick=()=>readReceipt();
+$("readBtn").onclick=()=>readReceipt(lastPic&&pics.some(p=>p.blob===lastPic)?lastPic:null);
 $("aiShow").onclick=()=>{const i=$("aiKey");i.type=i.type==="password"?"text":"password";$("aiShow").textContent=i.type==="password"?"Show":"Hide"};
 function aiKeyMsg(t,err){$("aiKeyMsg").textContent=t;$("aiKeyMsg").className="msg"+(err?" err":"")}
 $("aiSave").onclick=async()=>{const k=$("aiKey").value.trim();
   settings.aiKey=k;aiModel=null;await persistSettings();aiState();
-  if(!k){aiKeyMsg("Key removed. Receipts won't be read automatically.");return}
+  if(!k){aiKeyMsg("Key removed. The ✨ Read receipt button is now hidden.");return}
   aiKeyMsg("Saved. Testing the key…");
-  try{const m=await pickModel(k,true);aiKeyMsg("✓ Key works. Receipts will now be read automatically ("+m.replace("models/","")+").")}
+  try{const m=await pickModel(k,true);aiKeyMsg("✓ Key works. After adding a receipt photo, tap ✨ Read receipt to fill in the form.")}
   catch(e){aiKeyMsg(aiErrText(e),true)}};
 
 // ---------- add / edit ----------
