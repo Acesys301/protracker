@@ -1,0 +1,1282 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>ProTracker</title>
+<meta name="theme-color" content="#0F2A4A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ProTracker">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="apple-touch-startup-image" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1290x2796.png">
+<link rel="apple-touch-startup-image" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1179x2556.png">
+<link rel="apple-touch-startup-image" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1206x2622.png">
+<link rel="apple-touch-startup-image" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1320x2868.png">
+<link rel="apple-touch-startup-image" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1284x2778.png">
+<link rel="apple-touch-startup-image" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1170x2532.png">
+<link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1125x2436.png">
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1242x2688.png">
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="splash-828x1792.png">
+<link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="splash-750x1334.png">
+<style>
+/* Layout: one-column pocket ledger — summary band, add/edit card, then breakdown + day-grouped entries; two columns on wide screens */
+:root{
+  --bg:#EEF1F4; --surface:#FFFFFF; --ink:#18202B; --muted:#5E6B7A; --line:#D8DEE6;
+  --accent:#1F4E8C; --on-accent:#FFFFFF; --accent-soft:#DCE6F3; --good:#2F7D5B; --warn:#B7791F; --bad:#B8402E;
+  --c1:#1F4E8C;--c2:#2F7D5B;--c3:#B7791F;--c4:#8A4FA3;--c5:#B8402E;--c6:#2C8A97;--c7:#6B7A2E;--c8:#A35A7A;--c9:#6E7681;
+  --bar:#0F2A4A;--bar-ink:#FFFFFF;--bar-muted:#A9BBD3;--bar-line:#2A4568;--gold:#C2922B;--gold-soft:#F6ECD6;
+  --LAK:#1F4E8C;--THB:#0E7C74;--CNY:#B3261E;--USD:#2E7D32;
+  --shadow:0 1px 2px rgba(15,42,74,.06),0 6px 18px rgba(15,42,74,.05);
+  --display:ui-rounded,"SF Pro Rounded","Segoe UI",system-ui,-apple-system,"Noto Sans Lao","Lao Sangam MN",sans-serif;
+  --body:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Lao","Lao Sangam MN","Noto Sans Thai",sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Roboto Mono",monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#10151C;--surface:#18202A;--ink:#E7ECF2;--muted:#93A0AF;--line:#2A3542;
+  --accent:#7FA8E0;--on-accent:#0E1620;--accent-soft:#1E2E44;--good:#6CC49A;--warn:#E3AE55;--bad:#E57A66;
+  --c1:#7FA8E0;--c2:#6CC49A;--c3:#E3AE55;--c4:#C08BD6;--c5:#E57A66;--c6:#6CC3CE;--c7:#B4C46A;--c8:#D98FB0;--c9:#9AA4AE;
+  --bar:#0B1B2E;--bar-ink:#EAF0F7;--bar-muted:#8FA3BD;--bar-line:#22364F;--gold:#E2B656;--gold-soft:#3A3020;
+  --LAK:#8DB4EA;--THB:#5CC8BE;--CNY:#F08A80;--USD:#7CCB80;--shadow:none;color-scheme:dark}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-top:calc(16px + env(safe-area-inset-top,0px));padding-bottom:calc(48px + env(safe-area-inset-bottom,0px))}
+[hidden]{display:none!important}
+
+img{max-width:100%}
+.wrap{max-width:1040px;margin:0 auto;display:grid;gap:16px}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+header{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px}
+h1{font-family:var(--display);font-weight:700;font-size:1.9rem;margin:0;letter-spacing:-.01em}
+h2{font-family:var(--display);font-weight:600;font-size:1.1rem;margin:0}
+.eyebrow{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+.headctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:var(--surface)}
+.seg button{border:0;background:none;padding:8px 12px;cursor:pointer;font-family:var(--mono);font-size:.85rem;color:var(--ink)}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);font-weight:600}
+.monthnav{display:flex;align-items:center;gap:6px}
+.monthnav span{min-width:9.5em;text-align:center;font-weight:600}
+button,select,input{font:inherit;color:inherit}
+.iconbtn{border:1px solid var(--line);background:var(--surface);border-radius:8px;width:36px;height:36px;cursor:pointer}
+.iconbtn:hover{border-color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.rates{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:.85rem;color:var(--muted)}
+.rates>span:first-child{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;font-weight:600}
+.ratesform{display:flex;flex-wrap:wrap;gap:8px;align-items:center;width:100%}
+.ratesform input{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:6px 8px;width:7.5em;font-family:var(--mono)}
+.linkbtn{background:none;border:0;padding:0;text-decoration:underline;cursor:pointer;color:inherit;font-size:.85rem}
+.rates .linkbtn{color:var(--accent)}
+
+.summary{background:var(--accent);color:var(--on-accent);border-radius:14px;padding:20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px}
+.summary .eyebrow{color:inherit;opacity:.75}
+.big{font-family:var(--mono);font-size:1.6rem;font-weight:500;line-height:1.2;overflow-wrap:anywhere}
+.curs{display:grid;gap:3px;margin-top:4px}
+.cl{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:.85rem}
+.cl span{opacity:.8}
+.cl b{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:1.15rem;font-weight:600;white-space:nowrap;color:var(--cur,var(--ink))}
+.cl span{display:inline-flex;align-items:center;white-space:nowrap}
+.cl.zero{opacity:.55}
+.cl.zero b{font-size:1rem}
+.mix{font-size:.82rem;opacity:.85;font-family:var(--mono);overflow-wrap:anywhere}
+.budgetbar{grid-column:1/-1;display:grid;gap:6px}
+.track{height:8px;border-radius:99px;background:color-mix(in srgb,currentColor 25%,transparent);overflow:hidden}
+.fill{height:100%;background:currentColor;border-radius:99px;transition:width .3s}
+.budgetrow{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:.85rem}
+.budgetedit{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.budgetedit input{border:1px solid currentColor;background:transparent;color:inherit;border-radius:8px;padding:6px 10px;font-family:var(--mono);width:12em;max-width:100%}
+.budgetedit button{border:1px solid currentColor;background:transparent;color:inherit;border-radius:8px;padding:6px 10px;cursor:pointer}
+
+.grid{display:grid;grid-template-columns:1fr;gap:16px}
+@media (min-width:860px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}}
+.col{display:grid;gap:16px;align-content:start;min-width:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;gap:12px;min-width:0}
+
+form.add{display:grid;gap:12px}
+.receipt{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.scan{position:relative;display:inline-flex;align-items:center;gap:8px;border:1.5px dashed var(--accent);color:var(--accent);background:var(--accent-soft);border-radius:10px;padding:10px 14px;font-weight:600;cursor:pointer}
+.scan input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.scan:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.preview{display:flex;align-items:center;gap:8px;min-width:0;font-size:.85rem;color:var(--muted);flex:1 1 220px}
+.preview img{width:48px;height:48px;object-fit:cover;border-radius:6px;border:1px solid var(--line);flex:none}
+.amountrow{display:flex;align-items:center;gap:8px;border-bottom:2px solid var(--line);padding-bottom:4px}
+.amountrow:focus-within{border-color:var(--accent)}
+.amountrow input{border:0;background:none;font-family:var(--mono);font-size:1.8rem;width:100%;min-width:0;outline:none}
+.amountrow .cur{font-family:var(--mono);color:var(--muted);font-size:1.2rem}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:4px 10px;font-size:.82rem;cursor:pointer;font-family:var(--mono)}
+.cats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.cat{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 6px;font-size:.85rem;cursor:pointer;display:flex;align-items:center;gap:6px;min-width:0}
+.cat span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cat[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);font-weight:600}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:8px}
+.field{display:grid;gap:4px}
+.field label{font-size:.78rem;color:var(--muted);font-weight:500}
+.field input,.field select{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 10px;width:100%;min-width:0;font-size:16px}
+.actions{display:flex;gap:8px}
+.primary{flex:1;background:var(--accent);color:var(--on-accent);border:0;border-radius:10px;padding:12px;font-weight:600;cursor:pointer}
+.ghost{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 12px;cursor:pointer;font-size:.88rem}
+.ghost:hover{border-color:var(--accent)}
+.msg{font-size:.85rem;min-height:1.2em;color:var(--muted)}
+.msg.err{color:var(--bad)}
+
+.bars{display:grid;gap:8px}
+.barline{display:grid;grid-template-columns:minmax(0,7em) minmax(0,1fr) auto;align-items:center;gap:8px;font-size:.86rem}
+.barline .name{display:flex;align-items:center;gap:6px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.barline .t{height:10px;background:var(--bg);border-radius:4px;overflow:hidden}
+.barline .t div{height:100%;border-radius:4px}
+.barline .v{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:.82rem;text-align:right}
+.chartwrap{overflow-x:auto}
+svg text{fill:var(--muted);font-family:var(--mono);font-size:10px}
+
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.tools input{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:6px 10px;min-width:0;flex:1 1 160px;font-size:16px}
+.range{display:grid;grid-template-columns:1fr 1fr;gap:8px}.range .field{margin:0}.rquick{display:flex;gap:6px;flex-wrap:wrap}
+.exportpanel{display:grid;gap:8px;border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--bg)}
+.exp{display:grid;gap:2px;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:10px 12px;cursor:pointer}
+.exp span{font-size:.82rem;color:var(--muted)}
+.exp:disabled{opacity:.55;cursor:wait}
+.day{display:grid;gap:4px}
+.dayhead{display:flex;justify-content:space-between;font-size:.78rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.06em;border-bottom:1px solid var(--line);padding-bottom:4px;margin-top:6px}
+.entry{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto auto;align-items:center;gap:8px;padding:6px 0}
+.entry.hasimg{grid-template-columns:auto minmax(0,1fr) auto auto auto auto}
+.entry.editing{background:var(--accent-soft);border-radius:8px;padding-inline:6px}
+.entry .what{min-width:0}
+.entry .what div:first-child{font-weight:500;overflow-wrap:anywhere}
+.entry .what div:last-child{font-size:.8rem;color:var(--muted)}
+.entry .amt{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.thumb{width:36px;height:36px;border-radius:6px;object-fit:cover;border:1px solid var(--line);display:block;background:var(--bg);padding:0;cursor:zoom-in}
+.edit,.del{border:0;background:none;color:var(--muted);cursor:pointer;width:30px;height:30px;border-radius:6px;font-size:1rem}
+.edit:hover{color:var(--accent);background:var(--bg)}
+.del:hover{color:var(--bad);background:var(--bg)}
+.del.confirm{color:var(--bad);font-size:.75rem;width:auto;padding:0 6px;font-weight:600}
+.empty{color:var(--muted);font-size:.9rem;padding:8px 0}
+.status{font-size:.8rem;color:var(--muted)}
+.spin{display:inline-block;width:12px;height:12px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.viewer{position:fixed;inset:0;background:rgba(0,0,0,.88);display:grid;place-items:center;z-index:50;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px))}
+.viewer img{max-height:100%;max-width:100%;object-fit:contain;border-radius:6px}
+.viewer button{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px));background:#fff;color:#000;border:0;border-radius:99px;width:40px;height:40px;font-size:1.2rem;cursor:pointer}
+.backup{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.backup input{position:absolute;width:1px;height:1px;opacity:0}
+.acct{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:8px}
+.acctrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.accttext{display:grid;gap:2px;min-width:0;flex:1 1 240px}
+.accttext span{font-size:.82rem;color:var(--muted)}
+.acctbtns{display:flex;flex-wrap:wrap;gap:8px}
+.primary-sm{background:var(--accent);color:var(--on-accent);border:0;border-radius:8px;padding:8px 12px;font-weight:600;cursor:pointer;font-size:.88rem}
+.eform{display:flex;flex-wrap:wrap;gap:8px;width:100%}
+.eform input{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 10px;flex:1 1 180px;min-width:0;font-size:16px}
+.install{border:1px solid var(--accent);background:var(--accent-soft);border-radius:12px;padding:12px 14px;font-size:.88rem;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}.spin{animation:none}}
+/* --- app bar --- */
+.appbar{background:var(--bar);color:var(--bar-ink);border-radius:16px;padding:16px 18px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;box-shadow:var(--shadow)}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.logo{width:40px;height:40px;flex:none}
+.appbar h1{color:var(--bar-ink);font-size:1.55rem;letter-spacing:-.01em;line-height:1.1}
+.appbar .tag{font-size:.74rem;color:var(--bar-muted);letter-spacing:.06em;text-transform:uppercase;font-weight:600}
+.appbar .seg{background:transparent;border-color:var(--bar-line)}
+.appbar .seg button{color:var(--bar-muted)}
+.appbar .seg button+button{border-left-color:var(--bar-line)}
+.appbar .seg button[aria-pressed="true"]{background:var(--gold);color:#1B1405}
+.appbar .iconbtn{background:transparent;border-color:var(--bar-line);color:var(--bar-ink)}
+.appbar .iconbtn:hover{border-color:var(--gold)}
+.appbar .monthnav span{color:var(--bar-ink)}
+/* --- stat cards --- */
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:760px){.stats{grid-template-columns:1fr}}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:var(--shadow);display:grid;gap:6px;align-content:start;min-width:0}
+.stat.feature{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),var(--shadow)}
+.stat.feature .eyebrow{color:var(--accent)}
+.stat.budgetbar{grid-column:1/-1;color:var(--gold)}
+.stat.budgetbar .budgetrow{color:var(--ink)}
+.stat.budgetbar .linkbtn{color:var(--accent)}
+.stat.budgetbar .track{background:var(--gold-soft)}
+.stat.budgetbar .budgetedit input,.stat.budgetbar .budgetedit button{color:var(--ink);border-color:var(--line)}
+.cb{display:inline-block;font-style:normal;font-family:var(--mono);font-size:.66rem;font-weight:700;letter-spacing:.04em;padding:2px 6px;border-radius:6px;margin-right:8px;
+  color:var(--cur,var(--muted));background:color-mix(in srgb,var(--cur,var(--muted)) 13%,transparent);border:1px solid color-mix(in srgb,var(--cur,var(--muted)) 35%,transparent);vertical-align:1px}
+/* --- cards, buttons, chips --- */
+.card{box-shadow:var(--shadow);border-radius:14px}
+.card h2{font-size:1.05rem;letter-spacing:-.005em}
+.primary,.primary-sm{box-shadow:0 1px 0 rgba(0,0,0,.08)}
+.primary:hover,.primary-sm:hover{filter:brightness(1.08)}
+.cat{--cc:var(--c9)}
+.cat:hover{border-color:var(--cc)}
+.cat[aria-pressed="true"]{border-color:var(--cc);background:color-mix(in srgb,var(--cc) 12%,var(--surface));box-shadow:inset 0 0 0 1px var(--cc)}
+.cat .dot{background:var(--cc)!important}
+.install{border:1px dashed var(--line);background:var(--surface);color:var(--muted)}
+.acct{box-shadow:var(--shadow)}
+.dayhead{color:var(--accent)}
+.entry .amt{color:var(--cur,var(--ink));font-weight:500;display:inline-flex;align-items:center;white-space:nowrap}
+.entry:hover{background:color-mix(in srgb,var(--accent) 4%,transparent);border-radius:8px}
+/* --- category editor --- */
+.catbar{display:flex;justify-content:flex-end;margin-top:-4px}
+.catbar .linkbtn{color:var(--accent);font-size:.84rem}
+.catedit{border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:12px;display:grid;gap:10px}
+.catedit .hint{margin:0;font-size:.8rem;color:var(--muted)}
+.catrows{display:grid;gap:6px}
+.catrow{display:flex;gap:8px;align-items:center}
+.catrow input{flex:1;min-width:0;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 10px;font-size:16px}
+.swatch{width:28px;height:28px;border-radius:50%;border:2px solid var(--surface);box-shadow:0 0 0 1px var(--line);cursor:pointer;flex:none}
+.actions .grow{flex:1}
+.catedit .actions{flex-wrap:wrap}
+.barline{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"name v" "bar bar";row-gap:4px}
+.barline .name{grid-area:name}.barline .v{grid-area:v;font-weight:600;white-space:normal;text-align:right}.barline .t{grid-area:bar;height:8px}
+.bars{gap:12px}
+.card .rates{margin-top:2px}
+.amt2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+@media (max-width:420px){.amt2{grid-template-columns:1fr}}
+.acol{display:grid;gap:6px;min-width:0}
+.acol>label{font-size:.78rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.acol>label em{font-style:normal;text-transform:none;letter-spacing:0;font-weight:400}
+.acol select{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:7px 10px;width:100%;min-width:0;font-size:16px}
+.acol .amountrow input{font-size:1.5rem}
+.acol.ex{padding-left:14px;border-left:2px dashed var(--line)}
+@media (max-width:420px){.acol.ex{padding-left:0;border-left:0;padding-top:10px;border-top:2px dashed var(--line)}}
+.acol.ex.on .amountrow{border-color:var(--gold)}
+.acol.ex.on>label{color:var(--gold)}
+#exHint{margin:-4px 0 0;font-size:.78rem;color:var(--muted)}
+.paidnote{color:var(--muted);font-size:.78rem}
+.stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:600px){.stats{grid-template-columns:1fr}}
+.amt2{grid-template-columns:minmax(0,1fr) 108px minmax(0,1fr)}
+.acol.rate input{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:9px 8px;font-family:var(--mono);font-size:1.05rem;width:100%;min-width:0;text-align:center}
+.acol.rate input:focus{border-color:var(--gold);outline:none;box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 30%,transparent)}
+.ratehint{font-size:.72rem;color:var(--muted);text-align:center;font-family:var(--mono)}
+@media (max-width:520px){.amt2{grid-template-columns:1fr}.acol.rate{grid-template-columns:auto 1fr auto;align-items:center}.acol.rate input{text-align:left}}
+@media (max-width:520px){.acol.ex{padding-left:0;border-left:0;padding-top:10px;border-top:2px dashed var(--line)}}
+.pics{display:flex;flex-wrap:wrap;gap:8px;align-items:center;width:100%}
+.pic{position:relative;width:64px;height:64px;border-radius:8px;overflow:hidden;border:1px solid var(--line);background:var(--bg)}
+.pic img{width:100%;height:100%;object-fit:cover;display:block}
+.picx{position:absolute;top:2px;right:2px;width:22px;height:22px;border-radius:50%;border:0;background:rgba(15,42,74,.82);color:#fff;font-size:.85rem;line-height:22px;cursor:pointer;padding:0}
+.piccount{font-size:.8rem;color:var(--muted)}
+.thumb{position:relative}
+.thumb .tn{position:absolute;right:-6px;bottom:-6px;background:var(--gold);color:#1B1405;font:700 .65rem/1 var(--mono);border-radius:99px;padding:3px 5px;border:2px solid var(--surface)}
+.vnav{position:absolute;top:50%;transform:translateY(-50%);background:#fff;color:#000;border:0;border-radius:99px;width:44px;height:44px;font-size:1.5rem;cursor:pointer}
+#vPrev{left:max(12px,env(safe-area-inset-left,0px))}#vNext{right:max(12px,env(safe-area-inset-right,0px))}
+.vcount{position:absolute;bottom:calc(14px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);color:#fff;font:600 .9rem var(--mono);background:rgba(0,0,0,.5);padding:4px 10px;border-radius:99px}
+.amtmain{display:grid;gap:6px}
+.amtmain>label,.exgrid label{font-size:.78rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.exgrid label em,.exhead em{font-style:normal;text-transform:none;letter-spacing:0;font-weight:400}
+.amtline{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:10px;align-items:end}
+@media (max-width:420px){.amtline{grid-template-columns:1fr}}
+.amtline select{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 10px;width:100%;font-size:16px}
+.amtmain .amountrow input{font-size:1.8rem}
+.exbox{border:1px dashed var(--line);border-radius:12px;padding:12px;display:grid;gap:10px;background:color-mix(in srgb,var(--gold) 4%,var(--surface))}
+.exbox.on{border-color:var(--gold);border-style:solid}
+.exbox.off{opacity:.55}
+.exhead{font-weight:600;font-size:.9rem}
+.exgrid{display:grid;grid-template-columns:minmax(0,1fr) 110px minmax(0,1.2fr);gap:12px;align-items:start}
+@media (max-width:520px){.exgrid{grid-template-columns:1fr 1fr}.exgrid .acol.ex{grid-column:1/-1}}
+.exgrid .acol.ex{padding-left:0;border-left:0;padding-top:0;border-top:0}
+.exgrid .acol.ex .amountrow input{font-size:1.4rem}
+.exbox #exHint{margin:0}
+.field textarea{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 10px;width:100%;min-width:0;font:inherit;font-size:16px;resize:vertical;min-height:44px;line-height:1.35}
+.field textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+
+/* ---- app feel: status bar, launch screen, tab bar, no bounce/zoom ---- */
+html,body{overscroll-behavior:none}
+*{-webkit-tap-highlight-color:transparent}
+button,a,label,select,.cat,.chip{touch-action:manipulation}
+button,.tabbar{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.sbar{position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bar);z-index:60}
+#splash{position:fixed;inset:0;z-index:100;background:#0F2A4A;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity .35s ease}
+#splash.gone{opacity:0;pointer-events:none}
+#splash svg{width:96px;height:96px;filter:drop-shadow(0 8px 24px rgba(0,0,0,.35))}
+#splash b{color:#fff;font:700 1.7rem var(--display);letter-spacing:.01em}
+#splash span{color:#A9BBD3;font:600 .72rem var(--body);letter-spacing:.14em;text-transform:uppercase;margin-top:-12px}
+.stats{grid-template-columns:1fr!important}
+@media (min-width:860px){#sMonth{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 28px}}
+.tabbar,.bigadd{display:none}
+@media (max-width:859px){
+  .offtab{display:none!important}
+  body{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+  input,select,textarea{font-size:16px}
+  .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:50;display:grid;grid-template-columns:repeat(4,1fr);background:var(--bar);
+    padding:6px max(8px,env(safe-area-inset-left,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-right,0px));
+    box-shadow:0 -6px 20px rgba(15,42,74,.18);border-top:1px solid var(--bar-line)}
+  .tabbar button{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0 4px;cursor:pointer;
+    color:var(--bar-muted);font:600 .68rem var(--body);letter-spacing:.02em;position:relative}
+  .tabbar svg{width:30px;height:30px;padding:3px;box-sizing:border-box;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  .tabbar button[aria-current=page]{color:#fff}
+  .tabbar button[aria-current=page]::before{content:"";position:absolute;top:-6px;left:30%;right:30%;height:3px;border-radius:0 0 3px 3px;background:var(--gold)}
+  .tabbar .tadd svg{background:var(--gold);color:var(--bar);border-radius:10px;padding:4px;stroke-width:2.4}
+  .tabbar .tadd{color:var(--bar-muted)}
+  .bigadd{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:14px;padding:16px;background:var(--gold);color:var(--bar);
+    font:700 1.05rem var(--display);cursor:pointer;box-shadow:var(--shadow)}
+}
+
+.aibtn{background:var(--gold-soft)!important;border-color:var(--gold)!important;color:var(--ink)!important;font-weight:700}
+.aibtn[disabled]{opacity:.7;cursor:wait}
+.aimsg{flex-basis:100%;font-size:.86rem;border-radius:10px;padding:10px 12px;background:var(--gold-soft);border:1px solid var(--gold);color:var(--ink)}
+.aimsg.err{background:#FBEAE7;border-color:var(--bad);color:var(--bad)}
+.aimsg.busy::before{content:"";display:inline-block;width:12px;height:12px;margin-right:8px;border:2px solid var(--gold);border-right-color:transparent;border-radius:50%;animation:spin .8s linear infinite;vertical-align:-1px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.aibox{display:grid;gap:8px;border:1px solid var(--gold);background:var(--gold-soft);border-radius:12px;padding:12px 14px}
+.aikeyrow{display:flex;gap:8px;flex-wrap:wrap}
+.aikeyrow input{flex:1 1 200px;min-width:0;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 10px;font-size:16px;font-family:var(--mono)}
+.aibox .linkbtn{color:var(--accent);justify-self:start}
+</style>
+</head>
+<body>
+<div id="splash" aria-hidden="true"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#C2922B"/><rect x="8" y="17" width="4" height="7" rx="1" fill="#0F2A4A"/><rect x="14" y="12" width="4" height="12" rx="1" fill="#0F2A4A"/><rect x="20" y="8" width="4" height="16" rx="1" fill="#0F2A4A"/></svg><b>ProTracker</b><span>Daily expenses</span></div>
+<script>(function(){var sa=matchMedia("(display-mode: standalone)").matches||navigator.standalone;var sp=document.getElementById("splash");if(!sa){sp.remove();return}
+var t0=Date.now();window.addEventListener("load",function(){setTimeout(function(){sp.classList.add("gone");setTimeout(function(){sp.remove()},400)},Math.max(0,700-(Date.now()-t0)))});setTimeout(function(){if(sp.isConnected){sp.classList.add("gone");setTimeout(function(){sp.remove()},400)}},4000)})()</script>
+<div class="sbar" aria-hidden="true"></div>
+<div class="wrap">
+  <header class="appbar">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--gold)"/><rect x="8" y="17" width="4" height="7" rx="1" fill="var(--bar)"/><rect x="14" y="12" width="4" height="12" rx="1" fill="var(--bar)"/><rect x="20" y="8" width="4" height="16" rx="1" fill="var(--bar)"/></svg>
+      <div><h1>ProTracker</h1><div class="tag">Daily expenses · reads receipts</div></div>
+    </div>
+    <div class="headctl">
+      <div class="monthnav">
+        <button class="iconbtn" id="prevM" aria-label="Previous month">‹</button>
+        <span id="monthLabel">—</span>
+        <button class="iconbtn" id="nextM" aria-label="Next month">›</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="install" id="installTip" data-sec="home" hidden>
+    <span id="installText">Install ProTracker: in Safari tap Share, then <strong>Add to Home Screen</strong>. It then opens with no internet.</span>
+    <button class="ghost" id="installBtn" type="button" hidden>Install app</button>
+  </div>
+
+  <section class="acct" id="acct" data-sec="set" aria-label="Account and sync">
+    <div class="acctrow" id="acctOut">
+      <div class="accttext"><strong>Sync your phone and laptop</strong><span>Sign in once on each device. Works offline and syncs when you're back online.</span></div>
+      <div class="acctbtns"><button class="primary-sm" id="gBtn" type="button">Sign in with Google</button><button class="ghost" id="eBtn" type="button">Use email &amp; password</button></div>
+      <form class="eform" id="eForm" hidden autocomplete="on">
+        <input id="eMail" type="email" autocomplete="username" placeholder="Email" aria-label="Email">
+        <input id="ePass" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password">
+        <button class="primary-sm" type="submit">Sign in</button><button class="ghost" id="eCreate" type="button">Create account</button>
+      </form>
+    </div>
+    <div class="acctrow" id="acctIn" hidden>
+      <div class="accttext"><strong id="acctWho">Synced</strong><span>Expenses and images sync between every device you sign in on.</span></div>
+      <div class="acctbtns"><button class="ghost" id="pwBtn" type="button" hidden>Add a password (for iPhone)</button><button class="ghost" id="outBtn" type="button">Sign out</button></div>
+      <form class="eform" id="pwForm" hidden>
+        <input id="newPass" type="password" autocomplete="new-password" placeholder="New password (6+ characters)" aria-label="New password">
+        <button class="primary-sm" type="submit">Save password</button>
+      </form>
+    </div>
+    <div class="msg" id="acctMsg" role="status"></div>
+  </section>
+
+  <section class="stats" data-sec="home" aria-label="Summary">
+    <div class="stat feature"><div class="eyebrow" id="sMonthLbl">This month</div><div class="curs" id="sMonth">₭0</div><div class="mix" id="sMix"></div></div>
+    <div class="stat budgetbar">
+      <div class="budgetrow"><span id="budgetText">No monthly budget set</span><button class="linkbtn" id="editBudget" type="button">Set budget</button></div>
+      <div class="track"><div class="fill" id="budgetFill" style="width:0%"></div></div>
+      <div class="budgetedit" id="budgetForm" hidden>
+        <input id="budgetInput" inputmode="decimal" aria-label="Monthly budget">
+        <button id="saveBudget" type="button">Save</button><button id="cancelBudget" type="button">Cancel</button>
+      </div>
+    </div>
+  </section>
+  <button class="bigadd" type="button" data-sec="home" data-go="add">＋ Add expense</button>
+
+  <div class="grid">
+    <div class="col">
+      <section class="card" id="addCard" data-sec="add" aria-label="Add or edit expense">
+        <h2 id="formTitle">Add an expense</h2>
+        <form class="add" id="addForm" autocomplete="off">
+          <div class="receipt">
+            <label class="scan" for="photo">📷 Take photo<input type="file" id="photo" accept="image/*" capture="environment"></label>
+            <label class="scan" for="photoUp">🖼 Upload images<input type="file" id="photoUp" accept="image/*" multiple></label>
+            <button type="button" class="scan aibtn" id="readBtn" hidden>✨ Read receipt</button>
+            <div class="pics" id="pics" hidden></div>
+            <div class="aimsg" id="aiMsg" role="status" hidden></div>
+          </div>
+          <div class="amtmain">
+            <label for="amount">Amount</label>
+            <div class="amtline">
+              <div class="amountrow"><span class="cur" id="curSym">฿</span><input id="amount" inputmode="decimal" placeholder="0" aria-label="Amount"></div>
+              <select id="currency" aria-label="Currency of the amount"><option value="LAK">Kip (LAK)</option><option value="THB">Baht (THB)</option><option value="USD">US dollar (USD)</option><option value="CNY">Chinese yuan (CNY)</option></select>
+            </div>
+          </div>
+          <div class="chips" id="quick"></div>
+          <div class="exbox" id="exBox">
+            <div class="exhead">Paid by changing money? <em>(optional)</em></div>
+            <div class="exgrid">
+              <div class="acol"><label for="exCur">Changed from</label><select id="exCur" aria-label="Currency you changed from"><option value="LAK">Kip (LAK)</option><option value="THB">Baht (THB)</option><option value="USD">US dollar (USD)</option><option value="CNY">Chinese yuan (CNY)</option></select></div>
+              <div class="acol rate"><label for="exRate">Rate</label><input id="exRate" inputmode="decimal" placeholder="—" aria-describedby="rateHint"><span class="ratehint" id="rateHint">1 $ = ? ฿</span></div>
+              <div class="acol ex"><label for="exAmount">You paid <em>(auto)</em></label><div class="amountrow"><span class="cur" id="exSym">฿</span><input id="exAmount" inputmode="decimal" placeholder="0" aria-label="Amount you paid"></div></div>
+            </div>
+            <p class="hint" id="exHint">Type the rate and "You paid" fills in. e.g. $6,380 at 1 $ = 32.5 ฿ → ฿207,350. Only the Amount at the top counts in your totals.</p>
+          </div>
+          <div class="cats" id="cats" role="group" aria-label="Category"></div>
+          <div class="catbar"><button class="linkbtn" id="editCatsBtn" type="button">Edit categories</button></div>
+          <div class="catedit" id="catEdit" hidden>
+            <div class="eyebrow">Your categories</div>
+            <p class="hint">Tap a colour dot to change it. Renaming a category also updates the expenses already saved under it.</p>
+            <div id="catRows" class="catrows"></div>
+            <div class="actions"><button class="ghost" id="addCat" type="button">+ Add category</button><span class="grow"></span><button class="ghost" id="cancelCats" type="button">Cancel</button><button class="primary-sm" id="saveCats" type="button">Save categories</button></div>
+            <div class="msg" id="catMsg" role="status"></div>
+          </div>
+          <div class="row2">
+            <div class="field"><label for="date">Date</label><input type="date" id="date"></div>
+            <div class="field"><label for="note">Note</label><textarea id="note" rows="2" placeholder="e.g. lunch, fuel, phone top-up" maxlength="300"></textarea></div>
+          </div>
+          <div class="field"><label for="pay">Paid with</label>
+            <select id="pay"><option>Cash</option><option>BCEL One</option><option>Bank card</option><option>Other</option></select></div>
+          <div class="catbar"><button class="linkbtn" id="editPayBtn" type="button">Edit payment methods</button></div>
+          <div class="catedit" id="payEdit" hidden>
+            <div class="eyebrow">Your payment methods</div>
+            <p class="hint">For example Cash, BCEL One, LDB, Visa card, Company card. Renaming one also updates the expenses already saved with it.</p>
+            <div id="payRows" class="catrows"></div>
+            <div class="actions"><button class="ghost" id="addPay" type="button">+ Add method</button><span class="grow"></span><button class="ghost" id="cancelPay" type="button">Cancel</button><button class="primary-sm" id="savePay" type="button">Save methods</button></div>
+            <div class="msg" id="payMsg" role="status"></div>
+          </div>
+          <div class="actions"><button class="primary" type="submit" id="submitBtn">Add expense</button><button class="ghost" type="button" id="cancelEdit" hidden>Cancel</button></div>
+          <div class="msg" id="msg" role="status"></div>
+        </form>
+      </section>
+
+
+      <section class="card" data-sec="set" aria-label="Backup">
+        <h2>Settings &amp; backup</h2>
+        <div class="aibox">
+          <div class="eyebrow">Receipt reading · Google AI</div>
+          <p class="status" style="margin:0">Take or upload a receipt photo and the app fills in the amount, currency, date, shop, items and category. Reads English, Thai, Chinese and Lao. It uses your own free key from Google.</p>
+          <div class="aikeyrow"><input id="aiKey" type="password" placeholder="Paste your Google AI key" autocomplete="off" spellcheck="false" aria-label="Google AI key"><button class="ghost" id="aiShow" type="button">Show</button><button class="primary-sm" id="aiSave" type="button">Save &amp; test</button></div>
+          <a class="linkbtn" id="aiGet" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Get a free key from Google AI Studio ↗</a>
+          <div class="msg" id="aiKeyMsg" role="status"></div>
+        </div>
+        <div class="rates">
+          <span>Exchange rates</span>
+          <span class="num" id="rateText"></span>
+          <button class="linkbtn" id="editRates" type="button">Edit rates</button>
+          <div class="ratesform" id="ratesForm" hidden>
+            <label>1 $ = <input id="rUSD" inputmode="decimal" aria-label="Kip per US dollar"> ₭</label>
+            <label>1 ฿ = <input id="rTHB" inputmode="decimal" aria-label="Kip per baht"> ₭</label>
+            <label>1 ¥ = <input id="rCNY" inputmode="decimal" aria-label="Kip per Chinese yuan"> ₭</label>
+            <button class="ghost" id="saveRates" type="button">Save rates</button>
+            <button class="ghost" id="cancelRates" type="button">Cancel</button>
+          </div>
+        </div>
+        <p class="status" style="margin:0">Rates are only used for the monthly budget. Your totals and reports never convert currencies.</p>
+        <p class="status" style="margin:0">When you are signed in, your expenses are kept in your account. A backup file is still a good extra copy: keep it in Files, iCloud Drive or Telegram.</p>
+        <div class="backup">
+          <button class="ghost" id="backupBtn" type="button">Make backup</button>
+          <label class="ghost" for="restoreFile" style="position:relative">Restore backup<input type="file" id="restoreFile" accept=".zip,application/zip"></label>
+        </div>
+        <div class="msg" id="backupMsg" role="status"></div>
+      </section>
+    </div>
+
+    <div class="col">
+
+      <section class="card" data-sec="list" aria-label="Entries">
+        <div class="tools">
+          <h2>Entries</h2>
+          <input id="search" placeholder="Search notes" aria-label="Search notes">
+          <button class="ghost" id="exportBtn" type="button" aria-expanded="false" aria-controls="exportPanel">Export report</button>
+        </div>
+        <div class="exportpanel" id="exportPanel" hidden>
+          <div class="eyebrow" id="exportTitle">Export this month</div>
+          <div class="range"><div class="field"><label for="rFrom">From</label><input type="date" id="rFrom"></div><div class="field"><label for="rTo">To</label><input type="date" id="rTo"></div></div>
+          <div class="rquick"><button type="button" class="chip" data-r="month">This month</button><button type="button" class="chip" data-r="last">Last month</button><button type="button" class="chip" data-r="year">This year</button></div>
+          <button class="exp" id="expPdf" type="button"><strong>PDF report</strong><span>Summary, categories, every entry, and each image on its own pages</span></button>
+          <button class="exp" id="expZip" type="button"><strong>Excel + images (.zip)</strong><span>A spreadsheet that opens in Excel, plus a folder of images named to match</span></button>
+          <div class="msg" id="expMsg" role="status"></div>
+        </div>
+        <div id="list"></div>
+        <div class="status" id="status">Loading…</div>
+      </section>
+    </div>
+  </div>
+</div>
+<nav class="tabbar" id="tabbar" aria-label="Sections">
+  <button type="button" data-go="home" aria-current="page"><svg viewBox="0 0 24 24"><path d="M3.5 10.5 12 3.5l8.5 7V20a1 1 0 0 1-1 1H15v-6H9v6H4.5a1 1 0 0 1-1-1z"/></svg>Home</button>
+  <button type="button" data-go="add" class="tadd"><svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg>Add</button>
+  <button type="button" data-go="list"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r=".6"/><circle cx="4.5" cy="12" r=".6"/><circle cx="4.5" cy="18" r=".6"/></svg>Expenses</button>
+  <button type="button" data-go="set"><svg viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg>Settings</button>
+</nav>
+<div class="viewer" id="viewer" hidden><img id="viewerImg" alt="Receipt image"><button type="button" id="viewerClose" aria-label="Close">×</button>
+<button type="button" class="vnav" id="vPrev" aria-label="Previous image">‹</button><button type="button" class="vnav" id="vNext" aria-label="Next image">›</button><span class="vcount" id="vCount"></span></div>
+
+<script src="firebase-app-compat.js"></script>
+<script src="firebase-auth-compat.js"></script>
+<script src="firebase-firestore-compat.js"></script>
+<script src="jspdf.umd.min.js"></script>
+<script src="jszip.min.js"></script>
+<script>
+(function(){
+"use strict";
+const DEFAULT_CATS=[{n:"Food",c:1},{n:"Transport",c:6},{n:"Fuel",c:3},{n:"Bills",c:4},{n:"Shopping",c:8},{n:"Family",c:2},{n:"Health",c:5},{n:"Business",c:7},{n:"Other",c:9}];
+let CATS=DEFAULT_CATS.map(x=>[x.n,"--c"+x.c]);
+const catColor=n=>(CATS.find(c=>c[0]===n)||[n,"--c9"])[1];
+const SYM={LAK:"₭",THB:"฿",USD:"$",CNY:"¥"};
+const QUICK={LAK:[10000,20000,50000,100000,200000],THB:[50,100,200,500],USD:[1,5,10,20],CNY:[10,20,50,100]};
+const DEFAULT_PAY=["Cash","BCEL One","Bank card","Other"];
+const DEF_RATES={USD:21500,THB:660,CNY:3000};
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,"0");
+const todayISO=()=>{const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
+const fmt=(n,c)=>{c=c||"LAK";const s=Math.abs(n).toLocaleString("en-US",{minimumFractionDigits:0,maximumFractionDigits:c==="LAK"?0:2});return (n<0?"-":"")+SYM[c]+s};
+const parseNum=s=>{const v=parseFloat(String(s).replace(/[^0-9.]/g,""));return isFinite(v)?v:NaN};
+
+// ---------- storage (IndexedDB, on this device) ----------
+let dbp=null;
+function db(){if(!dbp)dbp=new Promise((res,rej)=>{const r=indexedDB.open("protracker",1);
+  r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains("entries"))d.createObjectStore("entries",{keyPath:"id"});
+    if(!d.objectStoreNames.contains("photos"))d.createObjectStore("photos");if(!d.objectStoreNames.contains("settings"))d.createObjectStore("settings")};
+  r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});return dbp}
+async function run(store,mode,fn){const d=await db();return new Promise((res,rej)=>{const t=d.transaction(store,mode);const q=fn(t.objectStore(store));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})}
+const LOCAL={
+  all:()=>run("entries","readonly",s=>s.getAll()),
+  put:e=>run("entries","readwrite",s=>s.put(e)),
+  del:id=>run("entries","readwrite",s=>s.delete(id)),
+  clear:()=>run("entries","readwrite",s=>s.clear()),
+  getPhoto:id=>run("photos","readonly",s=>s.get(id)),
+  putPhoto:(id,b)=>run("photos","readwrite",s=>s.put(b,id)),
+  delPhoto:id=>run("photos","readwrite",s=>s.delete(id)),
+  clearPhotos:()=>run("photos","readwrite",s=>s.clear()),
+  getSettings:()=>run("settings","readonly",s=>s.get("s")),
+  putSettings:v=>run("settings","readwrite",s=>s.put(v,"s"))
+};
+let S=LOCAL;
+
+// ---------- cloud sync (Firebase, free Spark plan) ----------
+const FB_CONFIG={apiKey:"AIzaSyBmQIeNOJEaksY4qZpizroWe-tju6tay2w",authDomain:"kip-ledger.firebaseapp.com",projectId:"kip-ledger",
+  storageBucket:"kip-ledger.firebasestorage.app",messagingSenderId:"16996076721",appId:"1:16996076721:web:55675cba8af62eaa3ea690"};
+let fdb=null,fauth=null,unsubs=[],cloudPending=false,cloudFromCache=true;
+const blobToB64=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(",")[1]);r.onerror=()=>rej(r.error);r.readAsDataURL(b)});
+function b64ToBlob(v){const bin=atob(v);const a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new Blob([a],{type:"image/jpeg"})}
+function reencode(blob,max,q){return new Promise(res=>{const u=URL.createObjectURL(blob);const img=new Image();
+  img.onload=()=>{const k=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement("canvas");c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+    c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>res(b||blob),"image/jpeg",q)};
+  img.onerror=()=>{URL.revokeObjectURL(u);res(blob)};img.src=u})}
+async function fitPhoto(b){ // a database document holds at most 1 MB, so keep each image well under that
+  if(b.size<=550000)return b;let out=await reencode(b,1280,0.72);if(out.size>550000)out=await reencode(b,1000,0.62);if(out.size>550000)out=await reencode(b,800,0.55);return out}
+function syncFail(e){console.warn(e);acctMsg("Couldn't sync a change"+(e&&e.code?" ("+e.code+")":"")+". It stays on this device; try signing in again.",true)}
+const fire=p=>{p.catch(syncFail);return Promise.resolve()};
+function cloudStore(uid){
+  const base=fdb.collection("users").doc(uid);
+  const E=base.collection("entries"),P=base.collection("photos"),M=base.collection("meta").doc("settings");
+  return{cloud:true,E,M,
+    all:async()=>(await E.get()).docs.map(d=>d.data()),
+    put:e=>fire(E.doc(e.id).set(JSON.parse(JSON.stringify(e)))),
+    del:id=>fire(E.doc(id).delete()),
+    getPhoto:async id=>{try{const d=await P.doc(id).get();const v=d.exists&&d.data().data;return v?b64ToBlob(v):null}catch(e){return null}},
+    putPhoto:async(id,b)=>{const v=await blobToB64(await fitPhoto(b));return fire(P.doc(id).set({data:v,ts:Date.now()}))},
+    delPhoto:id=>fire(P.doc(id).delete()),
+    getSettings:async()=>{try{const d=await M.get();return d.exists?d.data():null}catch(e){return null}},
+    putSettings:v=>fire(M.set(JSON.parse(JSON.stringify(v))))
+  }}
+
+let entries=[];
+let settings=normSettings(null);
+let view=new Date();view.setDate(1);
+let cat="Food",cur="THB";
+let pics=[],editing=null; // pics: {pid} saved image, or {blob,url} new image
+const pids=e=>Array.isArray(e.photoIds)?e.photoIds:(e.hasPhoto?[e.id]:[]);
+const urlCache=new Map();
+
+function normCats(a){if(!Array.isArray(a))return DEFAULT_CATS.map(x=>({...x}));const seen=new Set();
+  const out=a.filter(x=>x&&typeof x.n==="string"&&x.n.trim()&&!seen.has(x.n.trim().toLowerCase())&&seen.add(x.n.trim().toLowerCase())).map(x=>({n:x.n.trim().slice(0,30),c:Math.min(9,Math.max(1,Math.round(+x.c)||9))}));
+  return out.length?out:DEFAULT_CATS.map(x=>({...x}))}
+function normPay(a){if(!Array.isArray(a))return DEFAULT_PAY.slice();const seen=new Set();
+  const out=a.filter(x=>typeof x==="string"&&x.trim()).map(x=>x.trim().slice(0,30)).filter(x=>!seen.has(x.toLowerCase())&&seen.add(x.toLowerCase()));
+  return out.length?out:DEFAULT_PAY.slice()}
+function normSettings(s){const r=c=>s&&s.rates&&s.rates[c]>0?s.rates[c]:DEF_RATES[c];return{budget:s&&s.budget>0?s.budget:0,rates:{USD:r("USD"),THB:r("THB"),CNY:r("CNY")},display:s&&SYM[s.display]?s.display:"LAK",categories:normCats(s&&s.categories),payMethods:normPay(s&&s.payMethods),aiKey:s&&typeof s.aiKey==="string"?s.aiKey:""}}
+const rate=c=>c==="LAK"?1:settings.rates[c];
+const toLAK=e=>e.amount*rate(e.currency);
+const D=()=>"LAK"; // chart and budget are shown in kip; everything else keeps each currency separate
+const fromLAK=v=>v/rate(D());
+const fmtD=v=>fmt(fromLAK(v),D());
+async function persistSettings(){try{await S.putSettings(settings)}catch(e){showMsg("Couldn't save settings on this phone.",true)}}
+async function photoURL(id){if(urlCache.has(id))return urlCache.get(id);const b=await S.getPhoto(id).catch(()=>null);if(!b)return null;const u=URL.createObjectURL(b);urlCache.set(id,u);return u}
+function forgetURL(id){const u=urlCache.get(id);if(u){URL.revokeObjectURL(u);urlCache.delete(id)}}
+
+// ---------- form ----------
+$("date").value=todayISO();
+function drawCats(){$("cats").innerHTML="";const list=CATS.slice();if(cat&&!list.some(c=>c[0]===cat))list.push([cat,"--c9"]);
+  list.forEach(([n,v])=>{const b=document.createElement("button");b.type="button";b.className="cat";b.style.setProperty("--cc","var("+v+")");b.setAttribute("aria-pressed",n===cat);
+  b.innerHTML='<span class="dot" style="background:var('+v+')"></span><span></span>';b.lastChild.textContent=n;b.onclick=()=>{cat=n;drawCats()};$("cats").appendChild(b)})}
+function drawQuick(){$("quick").innerHTML="";$("curSym").textContent=SYM[cur];QUICK[cur].forEach(v=>{const b=document.createElement("button");b.type="button";b.className="chip";b.textContent="+"+fmt(v,cur);
+  b.onclick=()=>{const now=parseNum($("amount").value)||0;$("amount").value=(now+v).toLocaleString("en-US");$("amount").focus()};$("quick").appendChild(b)})}
+$("currency").onchange=e=>{cur=e.target.value;drawQuick();exDefault();if(parseNum($("exRate").value)>0)fromRate();exMark()};
+function exDefault(){if($("exCur").value===cur&&cur!==BASE)$("exCur").value=BASE}
+const fmtRate=r=>(+r.toPrecision(6)).toLocaleString("en-US",{maximumFractionDigits:4});
+const strength=c=>c==="LAK"?1:DEF_RATES[c]; // stronger currency is quoted first: 1 $ = 32.5 ฿, 1 ฿ = 650 ₭
+const paidIsStrong=(pc,xc)=>strength(pc)>=strength(xc);
+function rateInfo(pc,xc,paid,got){if(!(paid>0&&got>0))return null;
+  return paidIsStrong(pc,xc)?{r:got/paid,text:"1 "+SYM[pc]+" = "+fmtRate(got/paid)+" "+SYM[xc]}:{r:paid/got,text:"1 "+SYM[xc]+" = "+fmtRate(paid/got)+" "+SYM[pc]}}
+const BASE="THB"; // money always starts in baht
+function xv(e){ // exchange view: {pc,pa (paid), gc,ga (received)} with baht on the paid side
+  if(!e.orig)return null;
+  if(!e.orig.dir&&e.currency===BASE&&e.orig.currency!==BASE)return{pc:BASE,pa:e.amount,gc:e.orig.currency,ga:e.orig.amount};
+  return{pc:e.orig.currency,pa:e.orig.amount,gc:e.currency,ga:e.amount}}
+const rateText=e=>{const v=xv(e);return v?(rateInfo(v.pc,v.gc,v.pa,v.ga)||{text:""}).text:""};
+const paidText=e=>{const v=xv(e);return v?"paid "+fmt(v.pa,v.pc)+" → "+fmt(v.ga,v.gc)+" · "+rateText(e):""};
+const fmtIn=(v,c)=>c==="LAK"?Math.round(v).toLocaleString("en-US"):(Math.round(v*100)/100).toLocaleString("en-US",{maximumFractionDigits:2});
+function rateHint(){const pc=$("exCur").value;$("rateHint").textContent=paidIsStrong(pc,cur)?"1 "+SYM[pc]+" = ? "+SYM[cur]:"1 "+SYM[cur]+" = ? "+SYM[pc]}
+function fromRate(){const x=parseNum($("amount").value),r=parseNum($("exRate").value),pc=$("exCur").value;
+  if(x>0&&r>0&&pc!==cur){$("exAmount").value=fmtIn(paidIsStrong(pc,cur)?x/r:x*r,pc)}exMark()}
+function fromEx(){const x=parseNum($("amount").value),p=parseNum($("exAmount").value),pc=$("exCur").value;if(x>0&&p>0&&pc!==cur)$("exRate").value=fmtRate(rateInfo(pc,cur,p,x).r)}
+function exMark(){rateHint();$("exSym").textContent=SYM[$("exCur").value];
+  const same=$("exCur").value===cur;$("exBox").classList.toggle("off",same);$("exBox").classList.toggle("on",!same&&parseNum($("exAmount").value)>0);
+  $("exRate").disabled=$("exAmount").disabled=same;
+  $("exHint").textContent=same?"No exchange. To record money you changed, pick the currency you paid with in \"Changed from\" (e.g. ฿ or ₭).":"Type the rate and \"You paid\" fills in, and you can still change it. e.g. $6,380 at 1 $ = 32.5 ฿ → ฿207,350. Only the Amount at the top counts in your totals."}
+$("exRate").addEventListener("input",fromRate);
+$("amount").addEventListener("input",()=>{if(parseNum($("exRate").value)>0)fromRate()});
+$("exCur").onchange=()=>{if(parseNum($("exRate").value)>0)fromRate();exMark()};
+$("exAmount").addEventListener("input",e=>{if($("exCur").value==="LAK"){const v=parseNum(e.target.value);if(isFinite(v))e.target.value=Math.round(v).toLocaleString("en-US")}fromEx();exMark()});
+$("amount").addEventListener("input",e=>{if(cur!=="LAK")return;const v=parseNum(e.target.value);if(isFinite(v))e.target.value=Math.round(v).toLocaleString("en-US")});
+$("currency").value=cur;$("exCur").value="THB";drawCats();drawQuick();exMark();
+// ---------- tabs (phone) ----------
+let tab="home";
+function setTab(t,keep){tab=t;document.querySelectorAll("[data-sec]").forEach(el=>el.classList.toggle("offtab",!el.dataset.sec.split(" ").includes(t)));
+  document.querySelectorAll("#tabbar [data-go]").forEach(b=>{if(b.dataset.go===t)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
+  if(!keep)window.scrollTo(0,0)}
+document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>setTab(b.dataset.go)));
+setTab("home",true);
+function showMsg(t,err){$("msg").textContent=t;$("msg").className="msg"+(err?" err":"")}
+
+// ---------- images + offline receipt reading ----------
+function resize(file,max){return new Promise((res,rej)=>{const img=new Image();const u=URL.createObjectURL(file);
+  img.onload=()=>{const k=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement("canvas");c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+    c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(new Error("encode")),"image/jpeg",0.82)};
+  img.onerror=()=>{URL.revokeObjectURL(u);rej(new Error("decode"))};img.src=u})}
+function drawPics(){const box=$("pics");box.innerHTML="";box.hidden=!pics.length;
+  pics.forEach((p,i)=>{const d=document.createElement("div");d.className="pic";const im=document.createElement("img");im.alt="Image "+(i+1);
+    if(p.url)im.src=p.url;else photoURL(p.pid).then(u=>{if(u)im.src=u});
+    const x=document.createElement("button");x.type="button";x.className="picx";x.textContent="×";x.setAttribute("aria-label","Remove image "+(i+1));
+    x.onclick=()=>{if(p.url)URL.revokeObjectURL(p.url);pics.splice(i,1);drawPics()};
+    d.append(im,x);box.appendChild(d)});
+  aiState();
+  if(pics.length){const n=document.createElement("span");n.className="piccount";n.textContent=pics.length+(pics.length===1?" image":" images")+" attached";box.appendChild(n)}}
+function clearPics(){pics.forEach(p=>p.url&&URL.revokeObjectURL(p.url));pics=[];$("photo").value="";$("photoUp").value="";drawPics()}
+$("photo").addEventListener("change",e=>onImage(e.target));
+$("photoUp").addEventListener("change",e=>onImage(e.target));
+const MAX_PICS=8;
+async function onImage(input){
+  const files=[...(input.files||[])];input.value="";const start=pics.length;
+  for(const f of files){
+    if(pics.length>=MAX_PICS){showMsg("Up to "+MAX_PICS+" images per expense.",true);break}
+    if(f.type&&!f.type.startsWith("image/")){showMsg("Choose image files (JPG, PNG, HEIC, WebP…).",true);continue}
+    try{const b=await resize(f,1600);pics.push({blob:b,url:URL.createObjectURL(b)})}
+    catch(err){showMsg("One image couldn't be opened. Try a JPG or PNG, or a screenshot of it.",true)}
+  }
+  drawPics();
+  // read the receipt automatically for a new expense with no amount typed yet
+  const fresh=pics.slice(start).filter(p=>p.blob);
+  if(aiKey()&&!editing&&!(parseNum($("amount").value)>0)&&fresh.length)readReceipt(fresh[0].blob);
+  else if(!aiKey()&&files.length&&!editing)aiNote('Want the app to fill this in from the receipt? Add your free Google AI key in <b>Settings</b>.');
+}
+
+// ---------- receipt reading (Google AI, the user's own free key) ----------
+const aiKey=()=>(settings&&settings.aiKey)||"";
+const GAPI="https://generativelanguage.googleapis.com/v1beta/";
+function aiState(){const b=$("readBtn");if(b)b.hidden=!(pics.length&&aiKey())}
+function aiNote(html,kind){const m=$("aiMsg");if(!html){m.hidden=true;m.innerHTML="";return}m.hidden=false;m.className="aimsg"+(kind?" "+kind:"");m.innerHTML=html}
+const esc=t=>String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let aiModel=null;
+async function gget(path,key){const r=await fetch(GAPI+path,{headers:{"x-goog-api-key":key}});return r}
+async function pickModel(key,force){
+  if(aiModel&&!force)return aiModel;
+  const r=await gget("models?pageSize=200",key);if(!r.ok)throw await aiErr(r);
+  const j=await r.json();const ok=(j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes("generateContent")&&/flash/.test(m.name));
+  const bad=/(image|tts|live|audio|embed|robot|computer|native|thinking-exp|exp-\d|learnlm)/;
+  const ver=n=>{const v=n.match(/gemini-(\d+(?:\.\d+)?)/);return v?parseFloat(v[1]):0};
+  const score=m=>{const n=m.name;let sc=ver(n)*10;if(/lite/.test(n))sc-=3;if(/preview|exp/.test(n))sc-=6;if(/latest/.test(n))sc+=0.5;return sc};
+  const list=ok.filter(m=>!bad.test(m.name)).sort((a,b)=>score(b)-score(a));
+  aiModel=(list[0]&&list[0].name)||"models/gemini-flash-latest";return aiModel}
+async function aiErr(r){let t="";try{const j=await r.json();t=(j.error&&j.error.message)||""}catch(e){}
+  const e=new Error(t||("HTTP "+r.status));e.status=r.status;
+  if(r.status===400&&/API key/i.test(t)||r.status===401||r.status===403&&/key|permission|denied/i.test(t))e.kind="key";
+  else if(r.status===429)e.kind="limit";else if(r.status===404)e.kind="model";else if(r.status>=500)e.kind="busy";
+  else if(/location|region|country/i.test(t))e.kind="region";return e}
+function aiErrText(e){
+  if(!navigator.onLine||e instanceof TypeError)return "No internet right now. Type the amount yourself, or tap ✨ Read receipt when you're back online.";
+  return {key:"The Google AI key isn't working. Check it in Settings (copy the whole key).",
+    limit:"Google's free limit is used up for now. Try again in a minute, or tomorrow, or type it in.",
+    busy:"Google AI is busy. Tap ✨ Read receipt to try again.",
+    region:"Google AI isn't available for this account's country.",
+    model:"Google changed its AI models. Tap ✨ Read receipt to try again."}[e.kind]||("Couldn't read the receipt ("+esc(e.message).slice(0,120)+"). Type it in.")}
+function receiptPrompt(){return "You read shop receipts, bills and invoices for a personal expense tracker. The receipt may be in English, Thai, Chinese or Lao.\n"+
+ "Return ONLY JSON with these fields:\n"+
+ "- readable: false if this is not a receipt or the total cannot be read.\n"+
+ "- total: the GRAND TOTAL actually paid (after discounts, including tax and service charge), as a plain number without thousands separators.\n"+
+ "- currency: THB for ฿ / บาท / Baht; LAK for ₭ / Kip / ກີບ; CNY for ¥ / 元 / RMB / 人民币; USD for $ / US$ / USD; OTHER for anything else.\n"+
+ "- date: the purchase date as YYYY-MM-DD, or empty if not shown. Convert Thai Buddhist years (e.g. 2569 → 2026, 69 → 2026). Chinese dates like 2026年11月29日 → 2026-11-29.\n"+
+ "- merchant: the shop or company name, short. If not in English, give the original then the English meaning in brackets.\n"+
+ "- items: a short English summary of what was bought (max 12 words).\n"+
+ "- category: the best match from this list: "+CATS.map(c=>c[0]).join(", ")+".\n"+
+ "- payment: how it was paid if printed (e.g. Cash, Card, QR / PromptPay, Bank transfer, WeChat Pay, Alipay), or empty."}
+async function callRead(key,blob,retry){
+  const model=await pickModel(key);const data=await blobToB64(blob);
+  const body={contents:[{role:"user",parts:[{text:receiptPrompt()},{inline_data:{mime_type:blob.type||"image/jpeg",data}}]}],
+    generationConfig:{temperature:0,responseMimeType:"application/json",responseSchema:{type:"OBJECT",properties:{
+      readable:{type:"BOOLEAN"},total:{type:"NUMBER"},currency:{type:"STRING",enum:["THB","LAK","CNY","USD","OTHER"]},date:{type:"STRING"},
+      merchant:{type:"STRING"},items:{type:"STRING"},category:{type:"STRING"},payment:{type:"STRING"}},required:["readable","total","currency","date","merchant","items","category","payment"]}}};
+  const r=await fetch(GAPI+model+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify(body)});
+  if(!r.ok){const e=await aiErr(r);if(!retry&&(e.kind==="model"||e.status===400&&/model|schema|not supported/i.test(e.message))){aiModel=null;await pickModel(key,true);return callRead(key,blob,true)}throw e}
+  const j=await r.json();const txt=((j.candidates||[])[0]?.content?.parts||[]).map(p=>p.text||"").join("").replace(/^```(json)?|```$/g,"").trim();
+  if(!txt)throw Object.assign(new Error("empty answer"),{kind:"busy"});
+  return JSON.parse(txt)}
+let reading=false;
+async function readReceipt(blob){
+  const key=aiKey();if(!key){aiNote('Add your free Google AI key in <b>Settings</b> first.',"err");return}
+  if(reading)return;reading=true;const btn=$("readBtn");btn.disabled=true;btn.textContent="Reading…";aiNote("Reading the receipt…","busy");
+  try{
+    if(!blob){const p=pics[0];blob=p.blob||await (await fetch(await photoURL(p.pid))).blob()}
+    const r=await callRead(key,blob);fillFromReceipt(r);
+  }catch(e){console.warn(e);aiNote(aiErrText(e),"err")}
+  finally{reading=false;btn.disabled=false;btn.textContent="✨ Read receipt"}}
+function fillFromReceipt(r){
+  const total=+r.total;
+  if(r.readable===false||!(total>0)){aiNote("Couldn't find a total on this image. Type the amount yourself.","err");return}
+  const done=[];
+  if(SYM[r.currency]){cur=r.currency;$("currency").value=cur;drawQuick();exDefault();exMark()}
+  $("amount").value=fmtIn(total,cur);if(parseNum($("exRate").value)>0)fromRate();done.push(fmt(total,cur));
+  const d=String(r.date||"").trim(),y=+d.slice(0,4);
+  if(/^\d{4}-\d{2}-\d{2}$/.test(d)&&!isNaN(new Date(d+"T00:00"))&&y>=2000&&y<=new Date().getFullYear()+1){$("date").value=d;done.push(new Date(d+"T00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}))}
+  const c=CATS.find(x=>x[0].toLowerCase()===String(r.category||"").trim().toLowerCase());if(c){cat=c[0];drawCats();done.push(cat)}
+  const note=[String(r.merchant||"").trim(),String(r.items||"").trim()].filter(Boolean).join(" — ").slice(0,300);
+  if(note&&!$("note").value.trim())$("note").value=note;
+  const pay=String(r.payment||"").toLowerCase();
+  if(pay){const ms=settings.payMethods,low=ms.map(m=>m.toLowerCase());
+    const want=/cash|เงินสด|现金/.test(pay)?["cash"]:/bcel/.test(pay)?["bcel"]:/qr|promptpay|scan/.test(pay)?["qr","promptpay","transfer"]:/transfer|โอน/.test(pay)?["transfer"]:/card|visa|master|credit|debit|บัตร|卡/.test(pay)?["card","credit","debit"]:/wechat|微信/.test(pay)?["wechat"]:/alipay|支付宝/.test(pay)?["alipay"]:[pay];
+    let i=-1;for(const w of want){i=low.findIndex(m=>m.includes(w)||w.includes(m));if(i>=0)break}
+    if(i>=0){drawPay(ms[i]);done.push(ms[i])}
+    else{const o=low.indexOf("other");if(o>=0)drawPay(ms[o]);done.push("paid by "+String(r.payment).trim())}}
+  aiNote("✨ Filled in: <b>"+esc(done.join(" · "))+"</b>"+(r.currency==="OTHER"?"<br>The receipt is in another currency: choose the right one above.":"")+(String(r.merchant||"").trim()?"<br>"+esc(String(r.merchant).trim()):"")+"<br>Please check it, then tap <b>Add expense</b>.")}
+$("readBtn").onclick=()=>readReceipt();
+$("aiShow").onclick=()=>{const i=$("aiKey");i.type=i.type==="password"?"text":"password";$("aiShow").textContent=i.type==="password"?"Show":"Hide"};
+function aiKeyMsg(t,err){$("aiKeyMsg").textContent=t;$("aiKeyMsg").className="msg"+(err?" err":"")}
+$("aiSave").onclick=async()=>{const k=$("aiKey").value.trim();
+  settings.aiKey=k;aiModel=null;await persistSettings();aiState();
+  if(!k){aiKeyMsg("Key removed. Receipts won't be read automatically.");return}
+  aiKeyMsg("Saved. Testing the key…");
+  try{const m=await pickModel(k,true);aiKeyMsg("✓ Key works. Receipts will now be read automatically ("+m.replace("models/","")+").")}
+  catch(e){aiKeyMsg(aiErrText(e),true)}};
+
+// ---------- add / edit ----------
+function startEdit(e){
+  editing=e;clearPics();pics=pids(e).map(pid=>({pid}));drawPics();
+  const v=xv(e);
+  if(v&&v.pc===BASE){cur=v.gc;$("currency").value=cur;drawQuick();$("amount").value=fmtIn(v.ga,cur);$("exCur").value=BASE;$("exAmount").value=fmtIn(v.pa,BASE)}
+  else{cur=e.currency;$("currency").value=cur;drawQuick();$("amount").value=fmtIn(e.amount,cur);if(e.orig){$("exCur").value=e.orig.currency;$("exAmount").value=fmtIn(e.orig.amount,e.orig.currency)}else{$("exAmount").value="";$("exCur").value=BASE}}
+  $("exRate").value=v?fmtRate(rateInfo(v.pc,v.gc,v.pa,v.ga).r):"";
+  exMark();
+  cat=e.cat;drawCats();$("note").value=e.note||"";$("date").value=e.date;drawPay(e.pay||settings.payMethods[0]);
+  $("formTitle").textContent="Edit expense";$("submitBtn").textContent="Save changes";$("cancelEdit").hidden=false;showMsg("");
+  setTab("add",true);$("addCard").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});render();
+}
+function endEdit(){editing=null;$("formTitle").textContent="Add an expense";$("submitBtn").textContent="Add expense";$("cancelEdit").hidden=true}
+function resetForm(){endEdit();clearPics();aiNote("");$("amount").value="";$("note").value="";$("exAmount").value="";$("exRate").value="";$("exCur").value=BASE;exMark()}
+$("cancelEdit").onclick=()=>{resetForm();$("date").value=todayISO();showMsg("");render();setTab("list")};
+
+$("addForm").addEventListener("submit",async ev=>{
+  ev.preventDefault();
+  const amount=parseNum($("amount").value);
+  if(!(amount>0)){showMsg("Enter an amount above zero.",true);$("amount").focus();return}
+  if(!$("date").value){showMsg("Pick a date.",true);return}
+  const ed=editing;
+  const id=ed?ed.id:"e"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  const paidAmt=parseNum($("exAmount").value),paidC=$("exCur").value;
+  const counted=(paidAmt>0&&paidC!==cur)?{amount,currency:cur,orig:{amount:paidAmt,currency:paidC,rate:+rateInfo(paidC,cur,paidAmt,amount).r.toPrecision(6),dir:1}}:{amount,currency:cur};
+  const entry={id,...counted,cat,note:$("note").value.trim(),date:$("date").value,pay:$("pay").value,ts:ed?ed.ts:Date.now()};
+  const keep=pics.filter(p=>p.pid).map(p=>p.pid),old=ed?pids(ed):[];
+  try{
+    const added=[];
+    for(const p of pics.filter(p=>p.blob)){const pid=id+"_"+Math.random().toString(36).slice(2,8);await S.putPhoto(pid,p.blob);added.push(pid)}
+    entry.photoIds=keep.concat(added);entry.hasPhoto=entry.photoIds.length>0;
+    await S.put(entry);
+    for(const pid of old.filter(x=>!keep.includes(x))){await S.delPhoto(pid);forgetURL(pid)}
+  }catch(e){showMsg(e&&e.name==="QuotaExceededError"?"Phone storage is full. Delete some old entries or images.":"Couldn't save on this phone. Try again.",true);return}
+  entries=entries.filter(x=>x.id!==id).concat(entry);
+  resetForm();showMsg((ed?"Updated ":"Added ")+fmt(entry.amount,entry.currency)+(entry.orig?" (paid "+fmt(entry.orig.amount,entry.orig.currency)+")":"")+" · "+entry.cat+".");
+  const d=new Date(entry.date+"T00:00");if(d.getMonth()!==view.getMonth()||d.getFullYear()!==view.getFullYear())view=new Date(d.getFullYear(),d.getMonth(),1);
+  render();if(ed)setTab("list");
+});
+
+// ---------- header controls ----------
+$("prevM").onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()-1,1);render()};
+$("nextM").onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()+1,1);render()};
+$("search").addEventListener("input",render);
+$("editRates").onclick=()=>{$("ratesForm").hidden=false;$("rUSD").value=rate("USD").toLocaleString("en-US");$("rTHB").value=rate("THB").toLocaleString("en-US");$("rCNY").value=rate("CNY").toLocaleString("en-US")};
+$("cancelRates").onclick=()=>{$("ratesForm").hidden=true};
+$("saveRates").onclick=()=>{const u=parseNum($("rUSD").value),t=parseNum($("rTHB").value),y=parseNum($("rCNY").value);if(!(u>0)||!(t>0)||!(y>0)){showMsg("Enter all three rates as numbers above zero.",true);return}
+  settings.rates={USD:u,THB:t,CNY:y};$("ratesForm").hidden=true;render();persistSettings()};
+$("editBudget").onclick=()=>{$("budgetForm").hidden=false;$("budgetInput").placeholder="Monthly budget in "+D();$("budgetInput").value=settings.budget?(Math.round(fromLAK(settings.budget)*100)/100).toLocaleString("en-US"):""};
+$("cancelBudget").onclick=()=>{$("budgetForm").hidden=true};
+$("saveBudget").onclick=()=>{const v=parseNum($("budgetInput").value);settings.budget=isFinite(v)&&v>0?Math.round(v*rate(D())):0;$("budgetForm").hidden=true;render();persistSettings()};
+let vList=[],vi=0;
+async function showV(){const u=await photoURL(vList[vi]);if(u)$("viewerImg").src=u;$("vCount").textContent=(vi+1)+" / "+vList.length;
+  $("vPrev").hidden=$("vNext").hidden=$("vCount").hidden=vList.length<2;$("viewer").hidden=false}
+function openViewer(list,i){vList=list;vi=i;showV()}
+$("vPrev").onclick=e=>{e.stopPropagation();vi=(vi-1+vList.length)%vList.length;showV()};
+$("vNext").onclick=e=>{e.stopPropagation();vi=(vi+1)%vList.length;showV()};
+document.addEventListener("keydown",e=>{if($("viewer").hidden)return;if(e.key==="ArrowLeft")$("vPrev").click();if(e.key==="ArrowRight")$("vNext").click()});
+$("viewerClose").onclick=()=>{$("viewer").hidden=true};
+$("viewer").onclick=e=>{if(e.target===$("viewer"))$("viewer").hidden=true};
+document.addEventListener("keydown",e=>{if(e.key==="Escape")$("viewer").hidden=true});
+
+// ---------- render ----------
+const monthKey=d=>d.getFullYear()+"-"+pad(d.getMonth()+1);
+function monthEntries(){const k=monthKey(view);return entries.filter(e=>e.date&&e.date.slice(0,7)===k).sort((a,b)=>b.date.localeCompare(a.date)||b.ts-a.ts)}
+let payDraft=[];
+function payMsg(t,err){$("payMsg").textContent=t||"";$("payMsg").className="msg"+(err?" err":"")}
+function drawPayRows(){const box=$("payRows");box.innerHTML="";
+  payDraft.forEach((d,i)=>{const row=document.createElement("div");row.className="catrow";
+    const inp=document.createElement("input");inp.value=d.n;inp.maxLength=30;inp.placeholder="Payment method";inp.setAttribute("aria-label","Payment method name");
+    inp.oninput=()=>{d.n=inp.value};inp.onkeydown=e=>{if(e.key==="Enter")e.preventDefault()};
+    const rm=document.createElement("button");rm.type="button";rm.className="del";rm.textContent="×";rm.setAttribute("aria-label","Remove "+(d.n||"method"));
+    rm.onclick=()=>{if(payDraft.length<=1){payMsg("Keep at least one payment method.",true);return}payDraft.splice(i,1);drawPayRows()};
+    row.append(inp,rm);box.appendChild(row)})}
+$("editPayBtn").onclick=()=>{const open=$("payEdit").hidden;$("payEdit").hidden=!open;
+  if(open){payDraft=settings.payMethods.map(n=>({n,orig:n}));drawPayRows();payMsg("")}};
+$("cancelPay").onclick=()=>{$("payEdit").hidden=true};
+$("addPay").onclick=()=>{payDraft.push({n:"",orig:null});drawPayRows();const ins=$("payRows").querySelectorAll("input");ins[ins.length-1].focus()};
+$("savePay").onclick=async()=>{
+  const names=payDraft.map(d=>d.n.trim());
+  if(names.some(n=>!n)){payMsg("Give every method a name, or remove the empty one.",true);return}
+  const low=names.map(n=>n.toLowerCase());if(new Set(low).size!==low.length){payMsg("Two methods have the same name.",true);return}
+  const renames=payDraft.filter(d=>d.orig&&d.orig!==d.n.trim()).map(d=>[d.orig,d.n.trim()]);
+  const selected=$("pay").value;
+  settings.payMethods=names;
+  let moved=0;
+  for(const [from,to] of renames){for(const e of entries.filter(x=>x.pay===from)){const u={...e,pay:to};await S.put(u);entries=entries.map(x=>x.id===u.id?u:x);moved++}}
+  const ren=renames.find(r=>r[0]===selected);drawPay(ren?ren[1]:(names.includes(selected)?selected:names[0]));
+  await persistSettings();$("payEdit").hidden=true;render();
+  showMsg("Payment methods saved"+(moved?" · "+moved+(moved===1?" expense":" expenses")+" updated to the new name":"")+".");
+};
+let catDraft=[];
+function drawCatRows(){const box=$("catRows");box.innerHTML="";
+  catDraft.forEach((d,i)=>{const row=document.createElement("div");row.className="catrow";
+    const sw=document.createElement("button");sw.type="button";sw.className="swatch";sw.style.background="var(--c"+d.c+")";sw.setAttribute("aria-label","Change colour of "+(d.n||"category"));
+    sw.onclick=()=>{d.c=d.c%9+1;sw.style.background="var(--c"+d.c+")"};
+    const inp=document.createElement("input");inp.value=d.n;inp.maxLength=30;inp.placeholder="Category name";inp.setAttribute("aria-label","Category name");
+    inp.oninput=()=>{d.n=inp.value};inp.onkeydown=e=>{if(e.key==="Enter")e.preventDefault()};
+    const rm=document.createElement("button");rm.type="button";rm.className="del";rm.textContent="×";rm.setAttribute("aria-label","Remove "+(d.n||"category"));
+    rm.onclick=()=>{if(catDraft.length<=1){catMsg("Keep at least one category.",true);return}catDraft.splice(i,1);drawCatRows()};
+    row.append(sw,inp,rm);box.appendChild(row)})}
+function catMsg(t,err){$("catMsg").textContent=t||"";$("catMsg").className="msg"+(err?" err":"")}
+$("editCatsBtn").onclick=()=>{const open=$("catEdit").hidden;$("catEdit").hidden=!open;
+  if(open){catDraft=settings.categories.map(x=>({n:x.n,c:x.c,orig:x.n}));drawCatRows();catMsg("")}};
+$("cancelCats").onclick=()=>{$("catEdit").hidden=true};
+$("addCat").onclick=()=>{catDraft.push({n:"",c:(catDraft.length%9)+1,orig:null});drawCatRows();const ins=$("catRows").querySelectorAll("input");ins[ins.length-1].focus()};
+$("saveCats").onclick=async()=>{
+  const names=catDraft.map(d=>d.n.trim());
+  if(names.some(n=>!n)){catMsg("Give every category a name, or remove the empty one.",true);return}
+  const low=names.map(n=>n.toLowerCase());if(new Set(low).size!==low.length){catMsg("Two categories have the same name.",true);return}
+  const renames=catDraft.filter(d=>d.orig&&d.orig!==d.n.trim()).map(d=>[d.orig,d.n.trim()]);
+  settings.categories=catDraft.map(d=>({n:d.n.trim(),c:d.c}));
+  let moved=0;
+  for(const [from,to] of renames){for(const e of entries.filter(x=>x.cat===from)){const u={...e,cat:to};await S.put(u);entries=entries.map(x=>x.id===u.id?u:x);moved++}if(cat===from)cat=to}
+  await persistSettings();$("catEdit").hidden=true;render();
+  showMsg("Categories saved"+(moved?" · "+moved+(moved===1?" expense":" expenses")+" updated to the new name":"")+".");
+};
+const CURS=["LAK","THB","USD","CNY"];
+function byCur(list){return CURS.map(c=>[c,list.filter(e=>e.currency===c).reduce((s,e)=>s+e.amount,0)]).filter(x=>x[1])}
+const CUR_ROWS=[["LAK","Kip total"],["THB","Baht total"],["CNY","Yuan total"],["USD","Dollar total"]];
+function showSplit(curEl,totEl,list,divide){ // a separate total for each currency, no converting
+  curEl.innerHTML="";
+  CUR_ROWS.forEach(([c,label])=>{const v=list.filter(e=>e.currency===c).reduce((s,e)=>s+e.amount,0)/(divide||1);
+    const r=document.createElement("div");r.className="cl"+(v?"":" zero");r.style.setProperty("--cur","var(--"+c+")");
+    const l=document.createElement("span");l.innerHTML='<i class="cb">'+c+'</i>';l.append(label);const n=document.createElement("b");n.textContent=fmt(c==="LAK"?Math.round(v):Math.round(v*100)/100,c);
+    r.append(l,n);curEl.appendChild(r)});
+  if(totEl)totEl.textContent="";
+}
+function drawPay(keep){const sel=$("pay"),cur0=keep!==undefined?keep:sel.value;const list=settings.payMethods.slice();
+  if(cur0&&!list.includes(cur0))list.push(cur0);
+  const now=[...sel.options].map(o=>o.value).join("|");if(now!==list.join("|")){sel.innerHTML="";list.forEach(m=>{const o=document.createElement("option");o.value=o.textContent=m;sel.appendChild(o)})}
+  sel.value=list.includes(cur0)?cur0:list[0]}
+function applyCats(){drawPay();const next=settings.categories.map(x=>[x.n,"--c"+x.c]);
+  if(JSON.stringify(next)!==JSON.stringify(CATS)){CATS=next;if(!CATS.some(c=>c[0]===cat)&&!editing)cat=CATS[0][0];drawCats()}}
+function render(){if(document.activeElement!==$("aiKey")&&$("aiKey").value!==aiKey())$("aiKey").value=aiKey();aiState();
+  applyCats();
+  const isNow=monthKey(view)===monthKey(new Date());
+  $("monthLabel").textContent=view.toLocaleDateString("en-GB",{month:"long",year:"numeric"});
+  $("sMonthLbl").textContent=isNow?"This month":"Month total";
+  $("rateText").textContent="1 $ = "+fmt(rate("USD"))+" · 1 ฿ = "+fmt(rate("THB"))+" · 1 ¥ = "+fmt(rate("CNY"));
+  const me=monthEntries();
+  const total=me.reduce((s,e)=>s+toLAK(e),0);
+  const tdy=entries.filter(e=>e.date===todayISO()).reduce((s,e)=>s+toLAK(e),0);
+  const days=new Date(view.getFullYear(),view.getMonth()+1,0).getDate();
+  const elapsed=isNow?new Date().getDate():days;
+  showSplit($("sMonth"),$("sMix"),me);
+  
+  if(settings.budget){const pct=total/settings.budget*100,left=settings.budget-total;
+    $("budgetText").textContent=(left>=0?fmtD(left)+" left of "+fmtD(settings.budget):fmtD(-left)+" over budget of "+fmtD(settings.budget))+" · "+Math.round(pct)+"% used";
+    $("budgetFill").style.width=Math.min(100,pct)+"%";$("editBudget").textContent="Change budget"}
+  else{$("budgetText").textContent="No monthly budget set";$("budgetFill").style.width="0%";$("editBudget").textContent="Set budget"}
+
+  const byCat={};me.forEach(e=>byCat[e.cat]=(byCat[e.cat]||0)+toLAK(e));
+  const sorted=Object.keys(byCat).map(n=>[n,catColor(n)]).sort((a,b)=>byCat[b[0]]-byCat[a[0]]);const max=sorted.length?byCat[sorted[0][0]]:1;
+  if($("catBars")){$("catBars").innerHTML=sorted.length?"":'<div class="empty">Category totals appear here once you add expenses.</div>';
+  sorted.forEach(([n,v])=>{const d=document.createElement("div");d.className="barline";
+    d.innerHTML='<span class="name"><span class="dot" style="background:var('+v+')"></span><span></span></span><div class="t"><div style="width:'+(byCat[n]/max*100)+'%;background:var('+v+')"></div></div><span class="v"></span>';
+    d.querySelector(".name span:last-child").textContent=n;{const v=d.querySelector(".v");v.textContent="";byCur(me.filter(e=>e.cat===n)).forEach(([c,amt],i)=>{if(i){v.append(" · ")}const sp=document.createElement("span");sp.style.color="var(--"+c+")";sp.textContent=fmt(amt,c);v.appendChild(sp)})}$("catBars").appendChild(d)});}
+
+  if($("chart"))drawChart(me,days,isNow);
+
+  const q=$("search").value.trim().toLowerCase();
+  const shown=me.filter(e=>!q||(e.note||"").toLowerCase().includes(q)||e.cat.toLowerCase().includes(q));
+  const L=$("list");L.innerHTML="";
+  if(!shown.length)L.innerHTML='<div class="empty">'+(q?"No entries match that search.":"No expenses this month yet. Add your first one with the form. It saves on this phone right away.")+'</div>';
+  const groups={};shown.forEach(e=>(groups[e.date]=groups[e.date]||[]).push(e));
+  Object.keys(groups).sort().reverse().forEach(dt=>{
+    const g=document.createElement("div");g.className="day";
+    const dsum=groups[dt].reduce((s,e)=>s+toLAK(e),0);
+    const label=dt===todayISO()?"Today":new Date(dt+"T00:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});
+    g.innerHTML='<div class="dayhead"><span></span><span class="num"></span></div>';
+    g.querySelector(".dayhead span").textContent=label;{const p=byCur(groups[dt]);const mixed=p.length>1||(p.length===1&&p[0][0]!==D());
+      g.querySelector(".dayhead .num").textContent=p.map(([c,v])=>fmt(v,c)).join(" · ")}
+    groups[dt].forEach(e=>{
+      const v=catColor(e.cat);
+      const r=document.createElement("div");r.className="entry"+(pids(e).length?" hasimg":"")+(editing&&editing.id===e.id?" editing":"");
+      r.innerHTML='<span class="dot" style="background:var('+v+')"></span><div class="what"><div></div><div></div></div>'+
+        (pids(e).length?'<button type="button" class="thumb" aria-label="View images"></button>':'')+
+        '<span class="amt"></span><button type="button" class="edit" aria-label="Edit entry" title="Edit">✎</button><button type="button" class="del" aria-label="Delete entry">×</button>';
+      r.querySelector(".what div").textContent=e.note||e.cat;
+      r.querySelector(".what div:last-child").textContent=e.cat+" · "+e.pay+(e.orig?" · "+paidText(e):"");
+      {const a=r.querySelector(".amt");a.style.setProperty("--cur","var(--"+e.currency+")");a.innerHTML='<i class="cb">'+e.currency+'</i>';a.append(fmt(e.amount,e.currency))}
+      {const ps=pids(e);if(ps.length){const tb=r.querySelector(".thumb");photoURL(ps[0]).then(u=>{if(u){tb.style.background="center/cover no-repeat url("+u+")"}});
+        if(ps.length>1){const n=document.createElement("span");n.className="tn";n.textContent=ps.length;tb.appendChild(n)}
+        tb.onclick=()=>openViewer(ps,0)}}
+      r.querySelector(".edit").onclick=()=>startEdit(e);
+      const del=r.querySelector(".del");let armed=false,t;
+      del.onclick=async()=>{if(!armed){armed=true;del.textContent="Delete?";del.classList.add("confirm");t=setTimeout(()=>{armed=false;del.textContent="×";del.classList.remove("confirm")},3000);return}
+        clearTimeout(t);if(editing&&editing.id===e.id)resetForm();
+        try{await S.del(e.id);for(const pid of pids(e)){await S.delPhoto(pid);forgetURL(pid)}}catch(err){showMsg("Couldn't delete. Try again.",true);return}
+        entries=entries.filter(x=>x.id!==e.id);render()};
+      g.appendChild(r)});
+    L.appendChild(g)});
+  $("status").textContent=entries.length+" entries · "+(S.cloud?(navigator.onLine===false?"offline, changes will sync when you're back online":cloudPending?"syncing…":cloudFromCache?"connecting…":"synced with your account"):"saved on this device only");
+}
+function drawChart(list,days,isNow){
+  const per=new Array(days).fill(0);list.forEach(e=>{per[+e.date.slice(8)-1]+=fromLAK(toLAK(e))});
+  const bud=settings.budget?fromLAK(settings.budget):0;
+  const W=Math.max(320,days*18+50),H=170,l=46,b=22,t=10,cw=(W-l-6)/days;
+  let mx=Math.max(...per,bud?bud/days:0,D()==="LAK"?1:0.01);const step=niceStep(mx/3);mx=Math.ceil(mx/step)*step;
+  const y=v=>t+(H-t-b)*(1-v/mx);
+  let s='<svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" role="img" aria-label="Daily spending in '+D()+'">';
+  for(let k=0,v=0;v<=mx*1.0001;k++,v=k*step)s+='<line x1="'+l+'" x2="'+(W-4)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="var(--line)" stroke-width="1"/><text x="'+(l-6)+'" y="'+(y(v)+3)+'" text-anchor="end">'+short(v)+'</text>';
+  const today=new Date().getDate();
+  per.forEach((v,i)=>{const x=l+i*cw+2,w=Math.max(2,cw-4);const now=isNow&&i+1===today;
+    if(v>0)s+='<rect x="'+x+'" y="'+y(v)+'" width="'+w+'" height="'+(y(0)-y(v))+'" rx="2" fill="'+(now?"var(--gold)":"var(--accent-soft)")+'" stroke="'+(now?"none":"var(--accent)")+'" stroke-width="1"><title>Day '+(i+1)+': '+fmt(v,D())+'</title></rect>';
+    if(i===0||(i+1)%5===0)s+='<text x="'+(x+w/2)+'" y="'+(H-6)+'" text-anchor="middle">'+(i+1)+'</text>'});
+  if(bud){const dv=bud/days;s+='<line x1="'+l+'" x2="'+(W-4)+'" y1="'+y(dv)+'" y2="'+y(dv)+'" stroke="var(--warn)" stroke-dasharray="4 3" stroke-width="1.5"/><text x="'+(W-6)+'" y="'+(y(dv)-4)+'" text-anchor="end" style="fill:var(--warn)">daily budget '+short(dv)+'</text>'}
+  $("chart").innerHTML=s+'</svg>';
+}
+function niceStep(r){if(r<=0)return 1;const p=Math.pow(10,Math.floor(Math.log10(r)));const f=r/p;return (f<=1?1:f<=2?2:f<=5?5:10)*p}
+function short(v){const p=SYM[D()];if(v>=1e6)return p+(+(v/1e6).toFixed(1))+"M";if(v>=1e3)return p+(+(v/1e3).toFixed(1))+"k";return p+(+v.toFixed(v<10?2:0))}
+
+// ---------- files out ----------
+async function deliver(filename,blob,msgEl){
+  const file=new File([blob],filename,{type:blob.type||"application/octet-stream"});
+  const isPhone=/iphone|ipad|ipod|android/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  if(isPhone&&navigator.canShare&&navigator.canShare({files:[file]})){
+    try{await navigator.share({files:[file],title:filename});msgEl("Shared "+filename+".");return}
+    catch(e){if(e&&e.name==="AbortError"){msgEl("Export cancelled.");return}}
+  }
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=filename;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);msgEl("Saved "+filename+".");
+}
+const csvOf=rows=>"﻿"+rows.map(r=>r.map(v=>{v=String(v??"");return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(",")).join("\r\n");
+const safe=s=>String(s||"").replace(/[^\p{L}\p{N}]+/gu,"-").replace(/^-|-$/g,"").slice(0,30);
+async function bitmapOf(id){const b=await S.getPhoto(id).catch(()=>null);if(!b)return null;try{return await createImageBitmap(b)}catch(e){return await new Promise(res=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.src=URL.createObjectURL(b)})}}
+
+// ---------- export ----------
+const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+function setRange(a,b){$("rFrom").value=ymd(a);$("rTo").value=ymd(b);rangeTitle()}
+function monthRange(d){setRange(new Date(d.getFullYear(),d.getMonth(),1),new Date(d.getFullYear(),d.getMonth()+1,0))}
+function getRange(){let a=$("rFrom").value,b=$("rTo").value;if(!a||!b){monthRange(view);a=$("rFrom").value;b=$("rTo").value}if(a>b)[a,b]=[b,a];return{a,b}}
+const pd=k=>{const [Y,Mo,D]=k.split("-").map(Number);return new Date(Y,Mo-1,D)};
+function rangeName(){const {a,b}=getRange(),A=pd(a),B=pd(b);
+  if(a.slice(8)==="01"&&a.slice(0,7)===b.slice(0,7)&&B.getDate()===new Date(B.getFullYear(),B.getMonth()+1,0).getDate())return A.toLocaleDateString("en-GB",{month:"long",year:"numeric"});
+  if(a.slice(5)==="01-01"&&b.slice(5)==="12-31"&&a.slice(0,4)===b.slice(0,4))return "Year "+a.slice(0,4);
+  const o={day:"numeric",month:"short"};return A.toLocaleDateString("en-GB",a.slice(0,4)===b.slice(0,4)?o:{...o,year:"numeric"})+" – "+B.toLocaleDateString("en-GB",{...o,year:"numeric"})}
+function rangeKey(){const {a,b}=getRange(),n=rangeName();return n.startsWith("Year")?a.slice(0,4):/^[A-Z][a-z]+ \d{4}$/.test(n)?a.slice(0,7):a+" to "+b}
+function rangeDays(){const {a,b}=getRange();const end=Math.min(pd(b),new Date(new Date().setHours(0,0,0,0)));return Math.max(1,Math.round((end-pd(a))/864e5)+1)}
+function rangeTitle(){$("exportTitle").textContent="Export "+rangeName()}
+$("rFrom").onchange=$("rTo").onchange=()=>{rangeTitle();$("expMsg").textContent=""};
+document.querySelectorAll(".rquick .chip").forEach(b=>b.onclick=()=>{const t=new Date(),r=b.dataset.r;
+  if(r==="month")monthRange(view);else if(r==="last")monthRange(new Date(t.getFullYear(),t.getMonth()-1,1));else setRange(new Date(t.getFullYear(),0,1),new Date(t.getFullYear(),11,31));$("expMsg").textContent=""});
+$("exportBtn").onclick=()=>{const p=$("exportPanel");p.hidden=!p.hidden;$("exportBtn").setAttribute("aria-expanded",!p.hidden);
+  monthRange(view);$("expMsg").textContent=""};
+function expMsg(t,err){$("expMsg").textContent=t;$("expMsg").className="msg"+(err?" err":"")}
+const reportList=()=>{const {a,b}=getRange();return entries.filter(e=>e.date&&e.date>=a&&e.date<=b).sort((x,y)=>x.date.localeCompare(y.date)||x.ts-y.ts)};
+async function busy(fn){$("expPdf").disabled=$("expZip").disabled=true;try{await fn()}catch(e){console.error(e);expMsg("Export failed. Try again.",true)}finally{$("expPdf").disabled=$("expZip").disabled=false}}
+
+$("expPdf").onclick=()=>busy(async()=>{
+  const list=reportList();if(!list.length){expMsg("No entries in these dates to export.",true);return}
+  expMsg("Building PDF…");
+  const W=1240,H=1754,M=90,F="system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans Lao','Lao Sangam MN','Noto Sans Thai',sans-serif",MONO="ui-monospace,Menlo,Consolas,monospace";
+  const pages=[];let x,y;
+  const page=()=>{const c=document.createElement("canvas");c.width=W;c.height=H;x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,W,H);pages.push(c);y=M};
+  const txt=(s,px,py,o={})=>{x.font=(o.w||400)+" "+(o.size||22)+"px "+(o.mono?MONO:F);x.fillStyle=o.color||"#18202B";x.textAlign=o.align||"left";
+    let t=String(s??"");if(o.max&&x.measureText(t).width>o.max){while(t.length>1&&x.measureText(t+"…").width>o.max)t=t.slice(0,-1);t+="…"}x.fillText(t,px,py)};
+  const rule=(py,c)=>{x.fillStyle=c||"#D8DEE6";x.fillRect(M,py,W-2*M,2)};
+  const monthName=rangeName();
+  const el=rangeDays();
+  let rn=0;const rnum={};list.forEach(e=>{if(pids(e).length)rnum[e.id]=++rn});
+  const imgs=[];list.forEach(e=>{const ps=pids(e);ps.forEach((pid,k)=>imgs.push({e,pid,k,n:ps.length}))});rn=imgs.length;
+  const sumOf=(arr,c)=>arr.filter(e=>e.currency===c).reduce((s,e)=>s+e.amount,0);
+  const money=(v,c)=>fmt(c==="LAK"?Math.round(v):Math.round(v*100)/100,c);
+  const CUR_NAMES={LAK:"Kip",THB:"Baht",CNY:"Yuan",USD:"Dollar"};
+
+  const NAVY="#0F2A4A",GOLD="#C2922B",INK="#18202B",MUTE="#5E6B7A",ZEBRA="#F5F7FA",HEAD="#E9EEF5";
+  const CURCOL={LAK:"#1F4E8C",THB:"#0E7C74",CNY:"#B3261E",USD:"#2E7D32"};
+  const rr=(px,py,w,h,r,fill)=>{x.fillStyle=fill;x.beginPath();x.moveTo(px+r,py);x.arcTo(px+w,py,px+w,py+h,r);x.arcTo(px+w,py+h,px,py+h,r);x.arcTo(px,py+h,px,py,r);x.arcTo(px,py,px+w,py,r);x.closePath();x.fill()};
+  const badge=(c,px,py)=>{x.font="700 15px "+MONO;const w=x.measureText(c).width+16;rr(px,py-19,w,26,6,CURCOL[c]+"22");x.fillStyle=CURCOL[c];x.textAlign="left";x.fillText(c,px+8,py);return w};
+  const section=(t)=>{x.fillStyle=GOLD;x.fillRect(M,y-24,6,30);txt(t,M+18,y,{size:28,w:700,color:NAVY});y+=22;rule(y,"#D8DEE6");y+=34};
+  const band=(sub)=>{x.fillStyle=NAVY;x.fillRect(0,0,W,sub?96:210);
+    rr(M,sub?26:52,44,44,10,GOLD);x.fillStyle=NAVY;[[10,24,8,14],[20,16,8,22],[30,8,8,30]].forEach(([bx,by,bw,bh])=>x.fillRect(M+bx-2,(sub?26:52)+by+2,bw,bh));
+    txt("ProTracker",M+60,(sub?26:52)+30,{size:30,w:700,color:"#FFFFFF"})};
+
+  page();band(false);
+  txt("EXPENSE REPORT",W-M,92,{size:18,w:700,color:"#A9BBD3",align:"right"});txt(monthName,W-M,150,{size:48,w:700,color:"#FFFFFF",align:"right"});
+  txt("Daily expenses · each currency totalled separately",M+60,118,{size:18,color:"#A9BBD3"});
+  y=262;
+  txt("Generated "+new Date().toLocaleString("en-GB",{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"})+" · "+list.length+(list.length===1?" entry":" entries")+(rn?" · "+rn+(rn===1?" image":" images"):"")+"",M,y,{size:19,color:MUTE});
+  y+=70;
+
+  // totals by currency (no converting)
+  section("Totals by currency");
+  const thead=(cols)=>{x.fillStyle=HEAD;x.fillRect(M,y-26,W-2*M,40);cols.forEach(c=>txt(c[0].toUpperCase(),c[1]+(c[2]==="right"?-14:14),y,{size:15,w:700,color:NAVY,align:c[2]||"left"}));y+=48};
+  thead([["Currency",M],["Total",M+640,"right"],["Daily average",W-M,"right"]]);
+  CUR_ROWS.forEach(([c,label],i)=>{const v=sumOf(list,c);const col=v?CURCOL[c]:"#9AA4AE";
+    if(i%2)x.fillStyle=ZEBRA,x.fillRect(M,y-32,W-2*M,50);
+    const bw=badge(c,M+14,y);txt(label,M+24+bw,y,{size:23,w:v?600:400,color:v?INK:"#9AA4AE"});
+    txt(money(v,c),M+626,y,{size:26,w:700,mono:true,align:"right",color:col});
+    txt(money(v/Math.max(1,el),c),W-M-14,y,{size:22,mono:true,align:"right",color:col});y+=50});
+  x.fillStyle=NAVY;x.fillRect(M,y-30,W-2*M,3);
+  y+=30;
+
+  // by category, one column per currency
+  section("By category");
+  const cc=[["Category",M,""],["Kip",M+500,"right","LAK"],["Baht",M+700,"right","THB"],["Yuan",M+880,"right","CNY"],["Dollar",W-M,"right","USD"]];
+  thead(cc);let ci=0;
+  CATS.map(c=>c[0]).concat([...new Set(list.map(e=>e.cat))].filter(n=>!CATS.some(c=>c[0]===n))).filter(n=>list.some(e=>e.cat===n)).forEach(n=>{const inCat=list.filter(e=>e.cat===n);
+    if(ci++%2)x.fillStyle=ZEBRA,x.fillRect(M,y-28,W-2*M,42);
+    x.fillStyle=getComputedStyle(document.documentElement).getPropertyValue(catColor(n)).trim()||"#6E7681";x.beginPath();x.arc(M+22,y-7,7,0,7);x.fill();
+    txt(n,M+40,y,{size:21,color:INK});cc.slice(1).forEach(c=>{const v=sumOf(inCat,c[3]);txt(v?money(v,c[3]):"—",c[1]-14,y,{size:20,mono:true,w:v?600:400,align:"right",color:v?CURCOL[c[3]]:"#B8C0C8"})});
+    y+=42});
+  y+=30;
+
+  // entries: wrapped notes + paid / rate / amount columns
+  const wrap=(t,maxW,size)=>{x.font="400 "+size+"px "+F;const words=String(t||"—").split(/\s+/);const out=[];let line="";
+    words.forEach(w=>{const tryL=line?line+" "+w:w;if(x.measureText(tryL).width<=maxW)line=tryL;else{if(line)out.push(line);
+      while(x.measureText(w).width>maxW&&w.length>1){let k=w.length;while(k>1&&x.measureText(w.slice(0,k)).width>maxW)k--;out.push(w.slice(0,k));w=w.slice(k)}line=w}});
+    if(line)out.push(line);return out};
+  
+  const cols=[["Date",M],["Category",M+100],["Note",M+240],["Paid with",M+508],["Paid",M+732,"right"],["Rate",M+866,"right"],["Amount",W-M-60,"right"],["Img",W-M,"right"]];
+  const head=()=>{section("Entries");thead(cols)};let ei=0;
+  if(y>H-260)page();head();
+  list.forEach(e=>{
+    const noteLines=wrap(e.note||"—",250,19),payLines=wrap(e.pay,100,18),catLines=wrap(e.cat,126,19);
+    const n=Math.max(noteLines.length,payLines.length,catLines.length,e.orig?2:1),rowH=Math.max(42,n*26+16);
+    if(y+rowH-28>H-M-40){page();band(true);y=170;head()}
+    if(ei++%2)x.fillStyle=ZEBRA,x.fillRect(M,y-28,W-2*M,rowH);
+    txt(new Date(e.date+"T00:00").toLocaleDateString("en-GB",{day:"2-digit",month:"short"}),M+14,y,{size:19,mono:true});
+    catLines.forEach((l,i)=>txt(l,M+114,y+i*26,{size:19}));
+    noteLines.forEach((l,i)=>txt(l,M+254,y+i*26,{size:19,color:INK}));
+    payLines.forEach((l,i)=>txt(l,M+522,y+i*26,{size:18,color:MUTE}));
+    if(e.orig){const v=xv(e);txt(fmt(v.pa,v.pc),M+718,y,{size:18,mono:true,align:"right",color:CURCOL[v.pc]});
+      rateText(e).replace(" = ","=|").split("|").forEach((part,i)=>txt(part,M+852,y+i*20,{size:14,mono:true,align:"right",color:MUTE}))}
+    else{txt("—",M+718,y,{size:18,align:"right",color:"#B8C0C8"});txt("—",M+852,y,{size:18,align:"right",color:"#B8C0C8"})}
+    txt(fmt(e.amount,e.currency),W-M-74,y,{size:19,w:700,mono:true,align:"right",color:CURCOL[e.currency]});
+    if(rnum[e.id])txt("#"+rnum[e.id]+(pids(e).length>1?"×"+pids(e).length:""),W-M-14,y,{size:18,mono:true,align:"right",color:GOLD});
+    y+=rowH});
+  y+=14;
+  const used=CUR_ROWS.filter(([c])=>sumOf(list,c));
+  if(y+used.length*44+40>H-M){page();band(true);y=170}
+  rr(M,y-14,W-2*M,used.length*44+26,12,"#FBF6EA");x.fillStyle=GOLD;x.fillRect(M,y-14,6,used.length*44+26);y+=24;
+  used.forEach(([c,label])=>{const bw=badge(c,M+24,y);txt(label,M+34+bw,y,{size:22,w:700,color:NAVY});
+    txt(money(sumOf(list,c),c),W-M-94,y,{size:24,w:700,mono:true,align:"right",color:CURCOL[c]});y+=44});
+  // exchange details
+  const ex=list.filter(e=>e.orig);
+  if(ex.length){
+    y+=40;if(y>H-520){page();band(true);y=170}
+    section("Exchange details");
+    const groups={};ex.forEach(e=>{const v=xv(e);const k=v.pc+">"+v.gc;(groups[k]=groups[k]||[]).push(e)});
+    const keys=Object.keys(groups);
+    thead([["Exchange",M],["Paid",M+520,"right"],["Received",M+800,"right"],["Average rate",W-M,"right"]]);
+    keys.forEach((k,i)=>{const g=groups[k],[from,to]=k.split(">");const paid=g.reduce((s,e)=>s+xv(e).pa,0),got=g.reduce((s,e)=>s+xv(e).ga,0);
+      if(i%2)x.fillStyle=ZEBRA,x.fillRect(M,y-30,W-2*M,46);
+      let bx=M+14;bx+=badge(from,bx,y)+8;txt("→",bx,y,{size:20,w:700,color:MUTE});bx+=30;badge(to,bx,y);
+      txt(g.length+(g.length===1?" exchange":" exchanges"),bx+80,y,{size:18,color:MUTE});
+      txt(fmt(paid,from),M+506,y,{size:22,w:700,mono:true,align:"right",color:CURCOL[from]});
+      txt(money(got,to),M+786,y,{size:22,w:700,mono:true,align:"right",color:CURCOL[to]});
+      txt(rateInfo(from,to,paid,got).text,W-M-14,y,{size:20,mono:true,align:"right",color:INK});y+=48});
+    y+=24;
+    thead([["Date",M],["Note",M+120],["Paid",M+620,"right"],["Rate",M+790,"right"],["Received",W-M,"right"]]);
+    ex.forEach((e,i)=>{const nl=wrap(e.note||"—",320,19);const rowH=Math.max(42,nl.length*26+16);
+      if(y+rowH-28>H-M-40){page();band(true);y=170}
+      if(i%2)x.fillStyle=ZEBRA,x.fillRect(M,y-28,W-2*M,rowH);
+      txt(new Date(e.date+"T00:00").toLocaleDateString("en-GB",{day:"2-digit",month:"short"}),M+14,y,{size:19,mono:true});
+      nl.forEach((l,j)=>txt(l,M+134,y+j*26,{size:19}));
+      {const v=xv(e);
+      txt(fmt(v.pa,v.pc),M+606,y,{size:19,w:600,mono:true,align:"right",color:CURCOL[v.pc]});
+      txt(rateText(e),M+776,y,{size:17,mono:true,align:"right",color:MUTE});
+      txt(fmt(v.ga,v.gc),W-M-14,y,{size:19,w:700,mono:true,align:"right",color:CURCOL[v.gc]});}y+=rowH});
+  }
+  // receipts: 3 per A4 page, side by side, each with a fully wrapped caption
+  const overlays=[];
+  const GAP=24,colW=(W-2*M-2*GAP)/3,capTop=140,capLine=24,capMaxLines=7,imgTop=capTop+capMaxLines*capLine+14,imgMaxH=H-imgTop-90;
+  for(let i=0;i<imgs.length;i++){const {e,pid,k,n}=imgs[i];expMsg("Adding image "+(i+1)+" of "+imgs.length+"…");
+    const slot=i%3;
+    if(slot===0){page();band(true);txt("RECEIPTS · "+monthName.toUpperCase(),W-M,62,{size:18,w:700,color:"#A9BBD3",align:"right"})}
+    const x0=M+slot*(colW+GAP);
+    // caption: number + date on the first line, then the details wrapped to the column width
+    txt("#"+rnum[e.id]+(n>1?"  ("+(k+1)+"/"+n+")":"")+"  ·  "+new Date(e.date+"T00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short"}),x0,capTop,{size:19,w:700,color:NAVY});
+    txt(fmt(e.amount,e.currency),x0+colW,capTop,{size:19,w:700,mono:true,align:"right",color:CURCOL[e.currency]});
+    const detail=e.cat+" · "+(e.note||"—")+(e.orig?" · "+paidText(e):"");
+    let lines=wrap(detail,colW,16);if(lines.length>capMaxLines-1){lines=lines.slice(0,capMaxLines-1);lines[lines.length-1]=lines[lines.length-1].replace(/.?$/,"…")}
+    lines.forEach((l,j)=>txt(l,x0,capTop+capLine*(j+1)+2,{size:16,color:INK}));
+    const im=await bitmapOf(pid),blob=await S.getPhoto(pid).catch(()=>null);
+    if(im&&blob){const sc=Math.min(colW/im.width,imgMaxH/im.height),w=im.width*sc,h=im.height*sc;
+      x.fillStyle="#F5F7FA";x.fillRect(x0,imgTop,w,h);x.strokeStyle="#D8DEE6";x.lineWidth=2;x.strokeRect(x0-1,imgTop-1,w+2,h+2);
+      overlays.push({page:pages.length-1,blob,x:x0,y:imgTop,w,h})}
+    else txt("Image could not be loaded.",x0,imgTop+30,{size:18,color:"#B8402E"})}
+  const {jsPDF}=window.jspdf;const pdf=new jsPDF({unit:"pt",format:"a4",compress:true});
+  pages.forEach((c,i)=>{x=c.getContext("2d");txt("ProTracker · "+monthName+" · page "+(i+1)+" of "+pages.length,W-M,H-50,{size:16,color:"#5E6B7A",align:"right"});
+    if(i)pdf.addPage();pdf.addImage(c.toDataURL("image/jpeg",0.86),"JPEG",0,0,595.28,841.89)});
+  const kpt=595.28/W;
+  for(const o of overlays){const url=await new Promise(res=>{const r=new FileReader();r.onload=()=>res(r.result);r.readAsDataURL(o.blob)});
+    pdf.setPage(o.page+1);pdf.addImage(url,"JPEG",o.x*kpt,o.y*kpt,o.w*kpt,o.h*kpt,undefined,"FAST")}
+  await deliver("Expense report "+rangeKey()+".pdf",pdf.output("blob"),expMsg);
+});
+
+$("expZip").onclick=()=>busy(async()=>{
+  const list=reportList();if(!list.length){expMsg("No entries in these dates to export.",true);return}
+  const zip=new JSZip(),folder=zip.folder("images");let n=0;
+  const ORDER=CUR_ROWS.map(r=>r[0]);
+  const rows=[["Date","Category","Note","Paid with","Currency","Amount","Kip (LAK)","Baht (THB)","Yuan (CNY)","Dollar (USD)","Paid (THB)","Paid currency","Rate","Image file"]];
+  for(const e of list){let file="";
+    {const names=[];const ps=pids(e);if(ps.length)n++;for(let k=0;k<ps.length;k++){const b=await S.getPhoto(ps[k]).catch(()=>null);if(b){const name=e.date+"_"+pad(n)+(ps.length>1?String.fromCharCode(97+k):"")+(safe(e.note)?"_"+safe(e.note):"")+".jpg";folder.file(name,b);names.push("images/"+name)}}file=names.join("; ")}
+    rows.push([e.date,e.cat,e.note,e.pay,e.currency,e.amount].concat(ORDER.map(c=>e.currency===c?e.amount:""),[e.orig?xv(e).pa:"",e.orig?xv(e).pc:"",e.orig?rateText(e):"",file]))}
+  const sums=ORDER.map(c=>{const v=list.filter(e=>e.currency===c).reduce((s,e)=>s+e.amount,0);return c==="LAK"?Math.round(v):Math.round(v*100)/100});
+  rows.push([]);
+  rows.push(["Total","","","","","",...sums,"","","",""]);
+  rows.push([]);
+  CUR_ROWS.forEach(([c,label],i)=>rows.push([label,"","","",c,sums[i]]));
+  zip.file("Expenses "+rangeKey()+".csv",csvOf(rows));expMsg("Packing ZIP…");
+  await deliver("Expenses "+rangeKey()+".zip",await zip.generateAsync({type:"blob"}),expMsg);
+});
+
+// ---------- backup / restore ----------
+function bMsg(t,err){$("backupMsg").textContent=t;$("backupMsg").className="msg"+(err?" err":"")}
+$("backupBtn").onclick=async()=>{
+  try{bMsg("Making backup…");const zip=new JSZip();
+    zip.file("kipledger-backup.json",JSON.stringify({app:"kipledger",version:1,made:new Date().toISOString(),settings,entries}));
+    const f=zip.folder("photos");for(const e of entries)for(const pid of pids(e)){const b=await S.getPhoto(pid).catch(()=>null);if(b)f.file(pid+".jpg",b)}
+    await deliver("ProTracker backup "+todayISO()+".zip",await zip.generateAsync({type:"blob"}),bMsg);
+  }catch(e){bMsg("Backup failed. Try again.",true)}};
+$("restoreFile").addEventListener("change",async ev=>{
+  const f=ev.target.files&&ev.target.files[0];ev.target.value="";if(!f)return;
+  try{bMsg("Reading backup…");const zip=await JSZip.loadAsync(f);const j=zip.file("kipledger-backup.json");
+    if(!j){bMsg("That ZIP isn't a ProTracker backup.",true);return}
+    const data=JSON.parse(await j.async("string"));if(data.app!=="kipledger"||!Array.isArray(data.entries)){bMsg("That ZIP isn't a ProTracker backup.",true);return}
+    let added=0,updated=0;
+    for(const e of data.entries){if(!e||!e.id||!(e.amount>0))continue;
+      for(const pid of pids(e)){const p=zip.file("photos/"+pid+".jpg");if(p){await S.putPhoto(pid,await p.async("blob"));forgetURL(pid)}}
+      if(entries.some(x=>x.id===e.id))updated++;else added++;await S.put(e)}
+    if(data.settings&&!entries.length){settings=normSettings(data.settings);await persistSettings()}
+    entries=await S.all();render();bMsg("Restored: "+added+" added, "+updated+" updated.");
+  }catch(e){bMsg("Couldn't read that backup file.",true)}
+});
+
+// ---------- install + offline ----------
+let deferred=null;
+const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+if(!standalone){$("installTip").hidden=false;if(!/iphone|ipad|ipod/i.test(navigator.userAgent))$("installText").innerHTML="Install ProTracker so it opens with no internet: use your browser menu, then <strong>Install app</strong> or <strong>Add to Home screen</strong>."}
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;$("installBtn").hidden=false});
+$("installBtn").onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice.catch(()=>{});deferred=null;$("installBtn").hidden=true};
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+
+// ---------- account + sync ----------
+function acctMsg(t,err){$("acctMsg").textContent=t||"";$("acctMsg").className="msg"+(err?" err":"")}
+const AUTH_ERR={"auth/invalid-credential":"Wrong email or password.","auth/wrong-password":"Wrong email or password.","auth/user-not-found":"No account with that email yet. Tap Create account.",
+  "auth/email-already-in-use":"This email already has an account. Tap Sign in. If you first signed in with Google, sign in with Google once on your laptop and tap Add a password.",
+  "auth/weak-password":"Use a password of at least 6 characters.","auth/invalid-email":"That email address doesn't look right.",
+  "auth/network-request-failed":"No internet. Signing in needs internet the first time on each device.","auth/too-many-requests":"Too many tries. Wait a few minutes and try again.",
+  "auth/popup-closed-by-user":"Sign-in was closed before it finished.","auth/cancelled-popup-request":"Sign-in was closed before it finished.",
+  "auth/requires-recent-login":"For safety, sign out and sign in again, then add the password.","auth/provider-already-linked":"This account already has a password.",
+  "auth/credential-already-in-use":"Another account already uses this email with a password."};
+const authErr=e=>AUTH_ERR[e&&e.code]||((e&&e.code)?"Sign-in failed ("+e.code+").":"Sign-in failed. Try again.");
+function stopSync(){unsubs.forEach(u=>{try{u()}catch(e){}});unsubs=[]}
+async function useLocal(){
+  stopSync();S=LOCAL;$("acctOut").hidden=false;$("acctIn").hidden=true;
+  try{settings=normSettings(await S.getSettings());entries=await S.all()}
+  catch(e){$("status").textContent="This browser is blocking storage (private mode?). Entries won't be kept."}
+  render();
+}
+async function useCloud(u){
+  stopSync();S=cloudStore(u.uid);entries=[];cloudFromCache=true;
+  $("acctOut").hidden=true;$("acctIn").hidden=false;$("eForm").hidden=true;
+  $("acctWho").textContent="Synced as "+(u.email||"your account");
+  $("pwBtn").hidden=!u.email||(u.providerData||[]).some(p=>p.providerId==="password");
+  unsubs.push(S.E.onSnapshot({includeMetadataChanges:true},snap=>{
+    snap.docChanges().forEach(c=>{if(c.type!=="added")forgetURL(c.doc.id)});
+    entries=snap.docs.map(d=>d.data());cloudPending=snap.metadata.hasPendingWrites;cloudFromCache=snap.metadata.fromCache;render()},syncFail));
+  unsubs.push(S.M.onSnapshot(d=>{if(d.exists){settings=normSettings(d.data());render()}},()=>{}));
+  render();
+  // move anything saved on this device before signing in into the account (same ids, so nothing doubles)
+  try{
+    const local=await LOCAL.all();
+    if(local.length){
+      acctMsg("Moving "+local.length+" expenses from this device into your account…");
+      const ls=await LOCAL.getSettings().catch(()=>null);
+      if(ls&&!(await S.getSettings()))await S.putSettings(normSettings(ls));
+      for(const e of local){await S.put(e);for(const pid of pids(e)){const b=await LOCAL.getPhoto(pid).catch(()=>null);if(b)await S.putPhoto(pid,b)}}
+      if(navigator.onLine!==false){await fdb.waitForPendingWrites();await LOCAL.clear();await LOCAL.clearPhotos();acctMsg("Moved "+local.length+" expenses into your account.")}
+      else acctMsg("Your "+local.length+" expenses will move into your account when you're back online.");
+    }
+  }catch(e){console.warn(e)}
+}
+$("gBtn").onclick=async()=>{acctMsg("Opening Google sign-in…");
+  try{await fauth.signInWithPopup(new firebase.auth.GoogleAuthProvider());acctMsg("")}
+  catch(e){acctMsg(/popup-blocked|operation-not-supported|web-storage-unsupported|internal-error/.test(e&&e.code||"")?
+    "Google sign-in can't open here. Tap Use email & password instead. (If you made your account with Google, first sign in with Google on your laptop and tap Add a password.)":authErr(e),true)}};
+$("eBtn").onclick=()=>{$("eForm").hidden=!$("eForm").hidden;if(!$("eForm").hidden)$("eMail").focus()};
+async function emailGo(create){const em=$("eMail").value.trim(),pw=$("ePass").value;
+  if(!em||!pw){acctMsg("Enter your email and a password.",true);return}
+  acctMsg(create?"Creating your account…":"Signing in…");
+  try{create?await fauth.createUserWithEmailAndPassword(em,pw):await fauth.signInWithEmailAndPassword(em,pw);$("ePass").value="";acctMsg("")}
+  catch(e){acctMsg(authErr(e),true)}}
+$("eForm").addEventListener("submit",e=>{e.preventDefault();emailGo(false)});
+$("eCreate").onclick=()=>emailGo(true);
+$("pwBtn").onclick=()=>{$("pwForm").hidden=!$("pwForm").hidden;if(!$("pwForm").hidden)$("newPass").focus()};
+$("pwForm").addEventListener("submit",async e=>{e.preventDefault();const u=fauth.currentUser;const pw=$("newPass").value;
+  if(!u||!u.email)return;if(pw.length<6){acctMsg("Use a password of at least 6 characters.",true);return}
+  try{await u.linkWithCredential(firebase.auth.EmailAuthProvider.credential(u.email,pw));$("newPass").value="";$("pwForm").hidden=true;$("pwBtn").hidden=true;
+    acctMsg("Password added. On your iPhone, tap Use email & password and sign in with "+u.email+".")}
+  catch(err){acctMsg(authErr(err),true)}});
+$("outBtn").onclick=async()=>{
+  if($("outBtn").dataset.armed!=="1"){$("outBtn").dataset.armed="1";$("outBtn").textContent="Tap again to sign out";setTimeout(()=>{$("outBtn").dataset.armed="";$("outBtn").textContent="Sign out"},4000);return}
+  stopSync();try{await fauth.signOut()}catch(e){}
+  try{await fdb.terminate();await fdb.clearPersistence()}catch(e){}
+  location.reload()};
+window.addEventListener("online",render);window.addEventListener("offline",render);
+
+// ---------- start ----------
+render();
+if(window.firebase){
+  try{
+    firebase.initializeApp(FB_CONFIG);
+    fdb=firebase.firestore();
+    fdb.enablePersistence({synchronizeTabs:true}).catch(e=>console.warn("offline cache unavailable",e&&e.code));
+    fauth=firebase.auth();
+    fauth.onAuthStateChanged(u=>{u?useCloud(u):useLocal()});
+  }catch(e){console.warn(e);$("acct").hidden=true;useLocal()}
+}else{$("acct").hidden=true;useLocal()}
+})();
+</script>
+</body>
+</html>
