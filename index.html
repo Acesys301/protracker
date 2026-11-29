@@ -294,6 +294,7 @@ button,.tabbar{-webkit-user-select:none;user-select:none;-webkit-touch-callout:n
 #splash span{color:#A9BBD3;font:600 .72rem var(--body);letter-spacing:.14em;text-transform:uppercase;margin-top:-12px}
 .stats{grid-template-columns:1fr!important}
 @media (min-width:860px){#sMonth{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 28px}}
+@media (max-width:520px){.exgrid .acol.rate{grid-template-columns:1fr;align-items:start}.exgrid .acol.rate input{text-align:left}}
 .tabbar,.bigadd{display:none}
 @media (max-width:859px){
   .offtab{display:none!important}
@@ -445,7 +446,7 @@ var t0=Date.now();window.addEventListener("load",function(){setTimeout(function(
           <div class="catbar"><button class="linkbtn" id="editPayBtn" type="button">Edit payment methods</button></div>
           <div class="catedit" id="payEdit" hidden>
             <div class="eyebrow">Your payment methods</div>
-            <p class="hint">For example Cash, BCEL One, LDB, Visa card, Company card. Renaming one also updates the expenses already saved with it.</p>
+            <p class="hint">For example Cash, GCash, Maya, BDO card, Visa card, Company card. Renaming one also updates the expenses already saved with it.</p>
             <div id="payRows" class="catrows"></div>
             <div class="actions"><button class="ghost" id="addPay" type="button">+ Add method</button><span class="grow"></span><button class="ghost" id="cancelPay" type="button">Cancel</button><button class="primary-sm" id="savePay" type="button">Save methods</button></div>
             <div class="msg" id="payMsg" role="status"></div>
@@ -687,7 +688,7 @@ function fromEx(){const x=parseNum($("amount").value),p=parseNum($("exAmount").v
 function exMark(){rateHint();$("exSym").textContent=SYM[$("exCur").value];
   const same=$("exCur").value===cur;$("exBox").classList.toggle("off",same);$("exBox").classList.toggle("on",!same&&parseNum($("exAmount").value)>0);
   $("exRate").disabled=$("exAmount").disabled=same;
-  $("exHint").textContent=same?"No exchange. To record money you changed, pick the currency you paid with in \"Changed from\".":"Type the rate and \"You paid\" fills in, and you can still change it. e.g. US$100 at 1 US$ = 1.72 NZ$ → NZ$172. Only the Amount at the top counts in your totals."}
+  $("exHint").textContent=same?"No exchange. To record money you changed, pick the currency you paid with in \"Changed from\".":"Type the rate and \"You paid\" fills in, and you can still change it. Only the Amount at the top counts in your totals."}
 $("exRate").addEventListener("input",fromRate);
 $("amount").addEventListener("input",()=>{if(parseNum($("exRate").value)>0)fromRate()});
 $("exCur").onchange=()=>{if(parseNum($("exRate").value)>0)fromRate();exMark()};
