@@ -357,7 +357,7 @@ var t0=Date.now();window.addEventListener("load",function(){setTimeout(function(
       <form class="eform" id="eForm" hidden autocomplete="on">
         <input id="eMail" type="email" autocomplete="username" placeholder="Email" aria-label="Email">
         <input id="ePass" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password">
-        <button class="primary-sm" type="submit">Sign in</button><button class="ghost" id="eCreate" type="button">Create account</button>
+        <button class="primary-sm" type="submit">Sign in</button><button class="ghost" id="eCreate" type="button">Create account</button><button class="linkbtn" id="eForgot" type="button">Forgot password?</button>
       </form>
     </div>
     <div class="acctrow" id="acctIn" hidden>
@@ -1252,6 +1252,12 @@ async function emailGo(create){const em=$("eMail").value.trim(),pw=$("ePass").va
   catch(e){acctMsg(authErr(e),true)}}
 $("eForm").addEventListener("submit",e=>{e.preventDefault();emailGo(false)});
 $("eCreate").onclick=()=>emailGo(true);
+$("eForgot").onclick=async()=>{const em=$("eMail").value.trim();
+  if(!em||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){acctMsg("Type your email above first, then tap Forgot password?",true);$("eMail").focus();return}
+  if(!navigator.onLine){acctMsg("You need internet to reset your password.",true);return}
+  acctMsg("Sending a reset link…");
+  try{await fauth.sendPasswordResetEmail(em);acctMsg("If "+em+" has a ProTracker account, a reset link is on its way. Open the email (check Spam too), set a new password, then sign in here with it.")}
+  catch(e){acctMsg(e&&e.code==="auth/invalid-email"?"That email doesn't look right.":e&&e.code==="auth/too-many-requests"?"Too many tries. Wait a few minutes and try again.":authErr(e),true)}};
 $("pwBtn").onclick=()=>{$("pwForm").hidden=!$("pwForm").hidden;if(!$("pwForm").hidden)$("newPass").focus()};
 $("pwForm").addEventListener("submit",async e=>{e.preventDefault();const u=fauth.currentUser;const pw=$("newPass").value;
   if(!u||!u.email)return;if(pw.length<6){acctMsg("Use a password of at least 6 characters.",true);return}
